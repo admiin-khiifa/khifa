@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة الإدارة | خِفّة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/shared.css">
+  <style>
+    :root{--navy:#0F172A;--blue:#0EA5E9;--green:#10B981;--bg:#F8FAFC;--muted:#64748B;--line:#E2E8F0}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:16px max(4%,calc((100% - 1320px)/2));display:flex;align-items:center;justify-content:space-between}
+    .brand{font-size:24px;font-weight:800}.brand span{color:var(--blue)}.secure{color:#047857;background:#ecfdf5;border-radius:999px;padding:7px 12px;font-size:13px}
+    .wrap{max-width:1320px;margin:28px auto;padding:0 20px}.page-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}.page-heading h1{margin:0 0 4px}.page-heading p{margin:0;color:var(--muted)}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 3px 12px #0f172a08}.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:26px;margin-top:4px}
+    .admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.admin-tabs button{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;color:#334155;font:inherit;cursor:pointer}.admin-tabs button.active{background:#e0f2fe;border-color:#bae6fd;color:#0369a1}.admin-section[hidden]{display:none}
+    .panel{margin-bottom:16px}.panel h2{font-size:19px;margin:0 0 16px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head h2{margin:0}
+    .toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select,.toolbar textarea,.field input,.field textarea,.field select{padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:#fff}.toolbar input{min-width:220px}
+    .btn{border:0;border-radius:9px;padding:9px 13px;font:inherit;font-weight:700;cursor:pointer;background:var(--blue);color:white}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.light{background:#f1f5f9;color:var(--navy);border:1px solid var(--line)}.btn.danger{background:#fff;color:#b91c1c;border:1px solid #fecaca}.btn.good{background:var(--green);color:white}
+    table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:right;padding:11px 10px;border-bottom:1px solid #e2e8f0;vertical-align:top;font-size:13px}th{background:#f8fafc;color:#475569;font-weight:700}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+    .item-list{display:grid;gap:11px}.item{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff}.item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.item h3{font-size:16px;margin:0 0 5px}.item p{font-size:13px;color:var(--muted);line-height:1.8;margin:5px 0}.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.badge{display:inline-block;border-radius:999px;background:#f1f5f9;color:#475569;font-size:12px;padding:4px 9px}.empty{padding:24px;color:var(--muted);text-align:center;border:1px dashed #cbd5e1;border-radius:12px}.field{display:grid;gap:6px;margin-bottom:11px}.field label{font-size:13px;font-weight:600}.field textarea{min-height:85px;resize:vertical}.field input,.field textarea,.field select{width:100%}
+    .check{display:flex;align-items:center;gap:9px}.check input{width:auto}.note{font-size:12px;color:var(--muted);line-height:1.8}.audit-detail{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-width:460px}
+    footer{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+    @media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}.page-heading{flex-direction:column}.wrap{padding:0 13px}.panel{padding:14px}}
+    @media(max-width:450px){.stats{grid-template-columns:1fr 1fr}.stat{padding:13px}.stat strong{font-size:21px}}
+  </style>
+</head>
+<body>
+  <header><div class="brand"><span>.Khifa</span> خِفّة</div><span class="secure">منطقة إدارية محمية</span></header>
+  <main class="wrap" id="adminApp">
+    <div class="page-heading"><div><h1>لوحة إدارة خِفّة</h1><p id="adminWelcome">مراجعة المشاريع وإدارة الحسابات والصلاحيات.</p></div><a href="index.html" class="btn light">العودة إلى السوق</a></div>
+    <div class="stats" id="adminStats"><div class="stat"><span>المشاريع</span><strong id="statProjects">—</strong></div><div class="stat"><span>العروض</span><strong id="statOffers">—</strong></div><div class="stat"><span>البلاغات المفتوحة</span><strong id="statReports">—</strong></div><div class="stat"><span>الحسابات</span><strong id="statUsers">—</strong></div></div>
+    <nav class="admin-tabs" id="adminTabs" aria-label="أقسام الإدارة">
+      <button type="button" data-section="overview" class="active">نظرة عامة</button>
+      <button type="button" data-section="projects" data-permission="projects.view">المشاريع</button>
+      <button type="button" data-section="reports" data-permission="reports.view">البلاغات</button>
+      <button type="button" data-section="offers" data-permission="offers.view">العروض</button>
+      <button type="button" data-section="users" data-permission="users.view">المستخدمون</button>
+      <button type="button" data-section="roles" data-permission="admins.view">الأدوار</button>
+      <button type="button" data-section="permissions" data-permission="admins.manage">الصلاحيات</button>
+      <button type="button" data-section="categories" data-permission="categories.view">التصنيفات</button>
+      <button type="button" data-section="settings" data-permission="settings.view">الإعدادات</button>
+      <button type="button" data-section="audit" data-permission="audit.view">سجل التدقيق</button>
+    </nav>
+    <section class="admin-section" id="section-overview"><div class="panel"><h2>متابعة المنصة</h2><p class="note">تظهر البيانات وفق الصلاحيات الممنوحة لحسابك. تغييرات الإدارة الحساسة تسجل في سجل التدقيق.</p><div id="overviewSummary" class="item-list"></div></div></section>
+    <section class="admin-section" id="section-projects" hidden><div class="panel"><div class="section-head"><h2>مراجعة المشاريع</h2><button class="btn light" data-refresh="projects">تحديث</button></div><div id="adminProjects" class="item-list"></div></div></section>
+    <section class="admin-section" id="section-reports" hidden><div class="panel"><div class="section-head"><h2>البلاغات</h2><button class="btn light" data-refresh="reports">تحديث</button></div><div id="adminReports" class="item-list"></div></div></section>
+    <section class="admin-section" id="section-offers" hidden><div class="panel"><div class="section-head"><h2>عروض الشراء</h2><button class="btn light" data-refresh="offers">تحديث</button></div><div id="adminOffers" class="item-list"></div></div></section>
+    <section class="admin-section" id="section-users" hidden><div class="panel"><div class="section-head"><h2>إدارة المستخدمين</h2><button class="btn light" data-refresh="users">تحديث</button></div><div class="toolbar"><input id="userSearch" type="search" placeholder="ابحث بالاسم أو البريد"><button id="searchUsers" class="btn" type="button">بحث</button></div><div class="table-wrap"><table><thead><tr><th>المستخدم</th><th>النوع</th><th>الدور الإداري</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody id="adminUsers"></tbody></table></div><p class="note">تُعرض حتى 100 نتيجة في كل مرة. إيقاف الحساب لا يحذف بياناته.</p></div></section>
+    <section class="admin-section" id="section-roles" hidden><div class="panel"><div class="section-head"><h2>الأدوار الإدارية</h2><button class="btn light" data-refresh="roles">تحديث</button></div><div class="table-wrap"><table><thead><tr><th>الحساب</th><th>الدور</th><th>الحالة</th><th>ينتهي في</th><th>إجراء</th></tr></thead><tbody id="adminRoles"></tbody></table></div><p class="note">لا يستطيع المستخدم منح نفسه دوراً إدارياً. لا يمكن تعطيل آخر Super Admin.</p></div></section>
+    <section class="admin-section" id="section-permissions" hidden><div class="panel"><h2>مصفوفة الصلاحيات</h2><div id="adminPermissions" class="item-list"></div><p class="note">تبقى صلاحيات لوحة التحكم والتدقيق وإدارة الأدوار الأساسية لـ Super Admin مفعّلة دائماً.</p></div></section>
+    <section class="admin-section" id="section-categories" hidden><div class="panel"><div class="section-head"><h2>التصنيفات</h2><button class="btn light" data-refresh="categories">تحديث</button></div><div id="adminCategories" class="item-list"></div></div><div class="panel"><h2>إضافة تصنيف</h2><form id="categoryForm"><div class="field"><label for="categoryName">الاسم</label><input id="categoryName" required maxlength="80"></div><div class="field"><label for="categorySlug">معرّف التصنيف (أحرف إنجليزية صغيرة)</label><input id="categorySlug" required pattern="[a-z0-9-]{2,60}" maxlength="60"></div><button class="btn" type="submit">إضافة التصنيف</button></form></div></section>
+    <section class="admin-section" id="section-settings" hidden><div class="panel"><div class="section-head"><h2>إعدادات المنصة</h2><button class="btn light" data-refresh="settings">تحديث</button></div><div id="adminSettings" class="item-list"></div></div><div class="panel"><h2>إضافة أو تحديث إعداد</h2><form id="settingForm"><div class="field"><label for="settingKey">المفتاح</label><input id="settingKey" pattern="[a-z][a-z0-9_.-]{1,79}" maxlength="80" required></div><div class="field"><label for="settingDescription">الوصف</label><input id="settingDescription" maxlength="500"></div><div class="field"><label for="settingValue">القيمة بصيغة JSON</label><textarea id="settingValue" required>{}</textarea></div><label class="check"><input id="settingPublic" type="checkbox"> إعداد عام يمكن قراءته دون تسجيل الدخول</label><br><button class="btn" type="submit">حفظ الإعداد</button></form><p class="note">لا تخزّن مفاتيح أو كلمات مرور أو بيانات اتصال سرية في إعدادات الواجهة.</p></div></section>
+    <section class="admin-section" id="section-audit" hidden><div class="panel"><div class="section-head"><h2>سجل التدقيق</h2><button class="btn light" data-refresh="audit">تحديث</button></div><div class="table-wrap"><table><thead><tr><th>الوقت</th><th>المنفذ</th><th>الإجراء</th><th>الكيان</th><th>التفاصيل</th></tr></thead><tbody id="adminAudit"></tbody></table></div></div></section>
+    <p id="adminStatus" class="khifa-page-status" role="status" aria-live="polite" hidden></p>
+  </main>
+  <footer>© 2026 خِفّة | لوحة إدارة المنصة</footer>
+  <script type="module" src="assets/js/super-admin.js"></script>
+</body>
+</html>

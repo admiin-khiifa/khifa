@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ملفي الشخصي | خِفّة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0F172A;--blue:#0EA5E9;--green:#10B981;--bg:#F8FAFC;--muted:#64748B;--line:#E2E8F0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--navy);font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif}
+header{height:76px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5%,calc((100% - 1120px)/2))}
+.brand{font-size:23px;font-weight:700;text-decoration:none;color:var(--navy)}.brand span{color:var(--blue)}
+.toplink{color:#0284c7;text-decoration:none;font-size:14px}
+main{max-width:1040px;margin:38px auto;padding:0 20px}.intro{margin-bottom:22px}.intro h1{font-size:29px;margin:0 0 5px}.intro p{margin:0;color:var(--muted)}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 3px 12px #0f172a08}
+.identity{text-align:center}.avatar{width:76px;height:76px;border-radius:50%;background:#e0f2fe;color:#0369a1;display:grid;place-items:center;font-size:30px;font-weight:700;margin:0 auto 12px}
+.identity h2{font-size:19px;margin:0 0 4px}.identity p{color:var(--muted);font-size:13px;margin:0 0 13px;overflow-wrap:anywhere}.role{display:inline-block;padding:6px 12px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:700}
+.quick{display:grid;gap:9px;margin-top:20px}.quick a{padding:11px 12px;text-decoration:none;color:var(--navy);border:1px solid var(--line);border-radius:10px}.quick a:hover{border-color:var(--blue);background:#f0f9ff}
+.form-head{font-size:19px;margin:0 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 22px}.field{display:grid;gap:7px;margin-bottom:16px}.field label{font-size:14px;font-weight:600}
+.field input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;outline:none;background:white}.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0ea5e91a}.field input:disabled{background:#f8fafc;color:#64748b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.primary{background:var(--blue);color:#fff}.light{background:#f1f5f9;color:var(--navy)}
+#status{font-size:13px;color:#047857;margin-top:12px;min-height:20px}.notice{font-size:12px;color:var(--muted);line-height:1.9;margin-top:18px;padding:12px;background:#f8fafc;border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
+.menu-btn{position:fixed;z-index:20;top:16px;right:16px;width:44px;height:44px;border:0;border-radius:12px;background:var(--navy);color:white;font-size:22px;cursor:pointer}
+.overlay{position:fixed;inset:0;background:#0f172a70;z-index:29;opacity:0;visibility:hidden;transition:.2s}.overlay.open{opacity:1;visibility:visible}
+.drawer{position:fixed;z-index:30;right:0;top:0;height:100dvh;width:min(330px,88vw);background:#fff;padding:22px;transform:translateX(105%);transition:.25s;box-shadow:-10px 0 30px #0f172a18}.drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}.close{border:0;background:#f1f5f9;border-radius:9px;width:36px;height:36px;font-size:22px;cursor:pointer}
+.drawer nav{display:grid;gap:8px}.drawer nav a{padding:12px;text-decoration:none;color:var(--navy);border-radius:10px}.drawer nav a:hover{background:#f0f9ff;color:#0369a1}
+.logout{width:100%;margin-top:18px;padding:11px;border:1px solid #fecaca;border-radius:10px;background:white;color:#b91c1c;font:inherit;cursor:pointer}
+@media(max-width:720px){main{margin:26px auto}.layout{grid-template-columns:1fr}.intro h1{font-size:24px}header{padding:0 72px 0 16px}}
+</style>
+<link rel="stylesheet" href="assets/css/shared.css">
+</head>
+<body>
+<header><a class="brand" href="index.html"><span>.Khifa</span> خِفّة</a><a class="toplink" href="index.html">العودة إلى السوق ←</a></header>
+<main>
+ <div class="intro"><h1>ملفي الشخصي</h1><p>راجع بيانات حسابك وحدّث معلوماتك الشخصية في منصة خِفّة.</p></div>
+ <div class="layout">
+  <aside class="card identity"><div class="avatar" id="avatar">خ</div><h2 id="sideName">مستخدم خِفّة</h2><p id="sideEmail">—</p><span class="role" id="roleLabel">حساب مشتري</span><div class="quick" id="quickLinks"></div></aside>
+  <section class="card">
+   <h2 class="form-head">المعلومات الشخصية</h2><p class="hint">يمكنك تعديل الاسم والبريد الإلكتروني المعروضين في ملفك.</p>
+   <form id="profileForm">
+    <div class="field"><label for="fullName">الاسم الكامل</label><input id="fullName" maxlength="80" required autocomplete="name"></div>
+    <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email"></div>
+    <div class="field"><label for="accountType">نوع الحساب</label><input id="accountType" disabled></div>
+    <div class="field"><label for="createdAt">تاريخ إنشاء الحساب</label><input id="createdAt" disabled></div>
+    <div class="actions"><button class="btn primary" type="submit">حفظ التغييرات</button><a class="btn light" href="index.html">العودة إلى التصفح</a></div>
+    <div id="status" role="status" aria-live="polite"></div>
+   </form>
+   <div class="notice">تنبيه: هذه نسخة تجريبية تحفظ بيانات الملف الشخصي في هذا المتصفح فقط. تعديل البريد هنا لا يغيّر بيانات تسجيل دخول حقيقية، ولا توجد حالياً خدمة تحقق من البريد أو كلمة المرور.</div>
+  </section>
+ </div>
+</main>
+<footer>© 2026 خِفّة | بيع وشراء المشاريع الرقمية بثقة وأمان</footer>
+<script type="module" src="assets/js/profile.js"></script>
+</body></html>

@@ -1,0 +1,32 @@
+:root{--khifa-navy:#0F172A;--khifa-blue:#0EA5E9;--khifa-green:#10B981;--khifa-muted:#64748B}
+.khifa-menu-btn{position:fixed;z-index:10001;top:15px;right:15px;width:46px;height:46px;border:1px solid #dbeafe;border-radius:14px;background:#fff;color:#0F172A;font-size:25px;cursor:pointer;box-shadow:0 4px 16px #0f172a12}
+.khifa-overlay{position:fixed;inset:0;background:#02081780;z-index:10002;opacity:0;visibility:hidden;transition:.25s}
+.khifa-overlay.open{opacity:1;visibility:visible}
+.khifa-drawer{position:fixed;z-index:10003;top:0;right:0;height:100dvh;width:min(340px,88vw);background:#071b35;color:#fff;padding:24px 20px;transform:translateX(105%);transition:transform .28s ease;overflow:auto;box-shadow:-18px 0 45px #02081735;direction:rtl}
+.khifa-drawer.open{transform:translateX(0)}
+.khifa-drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22;margin-bottom:18px}
+.khifa-brand{font-size:25px;font-weight:800;color:#fff}.khifa-brand span{color:#0EA5E9}
+.khifa-close{border:0;background:#ffffff16;color:white;border-radius:10px;width:38px;height:38px;font-size:24px;cursor:pointer}
+.khifa-drawer nav{display:grid;gap:8px}.khifa-drawer nav a,.khifa-drawer nav button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:12px;background:transparent;color:#eaf4ff;text-decoration:none;font:inherit;text-align:right;cursor:pointer}
+.khifa-drawer nav a:hover,.khifa-drawer nav button:hover,.khifa-drawer nav a[aria-current=page]{background:#0EA5E9;color:white}
+.khifa-user-state{background:#ffffff10;border:1px solid #ffffff20;border-radius:14px;padding:14px;margin-bottom:14px;color:#dbeafe;font-size:14px;line-height:1.8}
+.khifa-drawer-cta{margin-top:22px;padding:16px;border-radius:15px;background:linear-gradient(135deg,#0b3b68,#0f766e);text-align:center}
+.khifa-drawer-cta button{border:0;border-radius:10px;padding:10px 16px;background:#0EA5E9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.khifa-auth-backdrop{position:fixed;inset:0;z-index:10010;background:#0208179c;display:none;align-items:center;justify-content:center;padding:18px}
+.khifa-auth-backdrop.open{display:flex}
+.khifa-auth{width:min(570px,100%);background:#fff;border-radius:22px;padding:25px;box-shadow:0 25px 80px #02081745;color:#0F172A;position:relative;max-height:92dvh;overflow:auto;direction:rtl;text-align:right}
+.khifa-auth h2{margin:0 0 8px;font-size:24px}.khifa-auth p{color:#64748B;margin:0 0 18px;line-height:1.8}
+.khifa-auth-close{position:absolute;left:16px;top:16px;border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:22px;cursor:pointer}
+.khifa-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.khifa-role{border:1px solid #dbeafe;border-radius:16px;padding:18px;text-align:center;background:#f8fbff;cursor:pointer;color:#0F172A;font:inherit}
+.khifa-role:hover{border-color:#0EA5E9;background:#eff8ff}.khifa-role strong{display:block;font-size:18px;margin:8px 0}.khifa-role small{color:#64748B;line-height:1.7}
+.khifa-auth-fields{display:grid;gap:10px;margin:14px 0}.khifa-auth-fields label{display:grid;gap:6px;font-size:13px;font-weight:600;color:#334155}.khifa-auth-fields input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;box-sizing:border-box}
+.khifa-auth-submit,.khifa-auth-secondary{width:100%;padding:13px;border:0;border-radius:12px;background:#0EA5E9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.khifa-auth-secondary{margin-top:9px;background:white;border:1px solid #0EA5E9;color:#0369a1}
+.khifa-auth-message{min-height:22px;font-size:13px;line-height:1.7;color:#0369a1;margin:12px 0 0!important}.khifa-auth-message[data-error=true]{color:#b91c1c}
+.khifa-auth-links{display:flex;justify-content:space-between;gap:10px;margin-top:12px}.khifa-auth-links button{border:0;background:none;color:#0369a1;text-decoration:underline;font:inherit;cursor:pointer}
+.khifa-guest-strip{position:fixed;z-index:9998;bottom:14px;left:14px;background:#0F172A;color:white;border-radius:999px;padding:9px 14px;font-size:12px;display:none;align-items:center;gap:10px;box-shadow:0 5px 18px #0f172a30;direction:rtl}
+.khifa-guest-strip button{border:0;background:#10B981;color:#052e24;border-radius:999px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+.khifa-page-status{margin:14px 0;padding:12px 15px;border-radius:12px;background:#eff6ff;color:#075985;line-height:1.8;font-size:14px}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(max-width:600px){.khifa-role-grid{grid-template-columns:1fr}.khifa-menu-btn{top:10px;right:10px;width:42px;height:42px}.khifa-auth{padding:22px 17px}.khifa-guest-strip{left:8px;right:8px;justify-content:center}body:has(.mobile-nav) .khifa-guest-strip{bottom:82px}}

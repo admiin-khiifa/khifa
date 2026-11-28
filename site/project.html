@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفاصيل المشروع | Khifa</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --primary:#0F172A;
+ --accent:#0EA5E9;
+ --success:#10B981;
+ --bg:#F8FAFC;
+ --muted:#64748B;
+ --border:#E2E8F0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:'IBM Plex Sans Arabic',sans-serif;
+ background:var(--bg);color:var(--primary);
+ padding-bottom:85px;
+}
+.container{width:92%;max-width:1150px;margin:auto}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+ background:white;border-bottom:1px solid var(--border);
+}
+.nav{
+ height:72px;display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:26px;font-weight:700}
+.logo span{color:var(--accent)}
+.back{color:var(--muted);text-decoration:none}
+main{padding:30px 0}
+.breadcrumb{color:var(--muted);font-size:13px;margin-bottom:20px}
+.layout{
+ display:grid;grid-template-columns:1fr 340px;gap:24px;
+ align-items:start;
+}
+.card{
+ background:white;border:1px solid var(--border);
+ border-radius:16px;padding:22px;margin-bottom:18px;
+}
+.gallery{
+ height:260px;background:linear-gradient(135deg,#DBEAFE,#F1F5F9);
+ border-radius:12px;display:flex;align-items:center;
+ justify-content:center;font-size:90px;margin-bottom:20px;
+}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.tag{
+ padding:6px 12px;border-radius:999px;
+ background:#F1F5F9;color:var(--muted);font-size:12px;
+}
+.verified{background:#ECFDF5;color:#059669}
+h1{font-size:27px;margin-bottom:10px}
+.description{color:var(--muted);line-height:2}
+.metrics{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:10px;margin-top:22px;
+}
+.metric{
+ background:#F1F5F9;padding:17px 8px;
+ border-radius:12px;text-align:center;
+}
+.metric strong{display:block;font-size:19px}
+.metric small{color:var(--muted);font-size:12px}
+h2{font-size:19px;margin-bottom:17px}
+.info-list{display:grid;gap:15px}
+.info-row{
+ display:flex;justify-content:space-between;gap:10px;
+ border-bottom:1px solid var(--border);
+ padding-bottom:12px;font-size:14px;
+}
+.info-row span:first-child{color:var(--muted)}
+.feature{
+ display:flex;gap:10px;align-items:flex-start;
+ margin-bottom:13px;font-size:14px;
+}
+.feature b{color:var(--success)}
+.price-card{position:sticky;top:20px}
+.price{font-size:30px;font-weight:700}
+.price small{font-size:13px;color:var(--muted)}
+.note{color:var(--muted);font-size:12px;margin:8px 0 20px}
+.btn{
+ width:100%;padding:13px;border:0;border-radius:10px;
+ font-weight:700;margin-top:10px;
+}
+.primary{background:var(--accent);color:white}
+.secondary{
+ background:white;border:1px solid var(--border);
+ color:var(--primary);
+}
+.seller{
+ display:flex;align-items:center;gap:13px;margin-bottom:15px;
+}
+.avatar{
+ width:48px;height:48px;border-radius:50%;
+ background:#E0F2FE;display:grid;place-items:center;
+ font-size:22px;
+}
+.seller small{display:block;color:var(--muted)}
+.form-group{margin-bottom:15px}
+label{display:block;font-size:13px;margin-bottom:7px}
+input,textarea{
+ width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:10px;outline:none;background:white;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px}
+.disclaimer{font-size:12px;color:var(--muted);line-height:1.8}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.sticky{
+ display:none;position:fixed;bottom:0;right:0;left:0;
+ background:white;border-top:1px solid var(--border);
+ padding:12px 4%;align-items:center;justify-content:space-between;
+ z-index:10;
+}
+.sticky strong{font-size:18px}
+.sticky button{width:auto;padding:11px 20px;margin:0}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .price-card{position:static}
+}
+@media(max-width:600px){
+ .gallery{height:190px}
+ h1{font-size:22px}
+ .metrics{gap:6px}
+ .metric strong{font-size:15px}
+ .metric small{font-size:10px}
+ .sticky{display:flex}
+}
+</style>
+
+<style id="khifa-shared-ui">
+:root{--khifa-navy:#0F172A;--khifa-blue:#0EA5E9;--khifa-green:#10B981;--khifa-bg:#F8FAFC;--khifa-muted:#64748B}
+.khifa-menu-btn{position:fixed;z-index:10001;top:16px;right:16px;width:46px;height:46px;border:1px solid #dbeafe;border-radius:14px;background:#fff;color:#0F172A;font-size:25px;cursor:pointer;box-shadow:0 4px 16px #0f172a12}
+.khifa-overlay{position:fixed;inset:0;background:#02081780;z-index:10002;opacity:0;visibility:hidden;transition:.25s}
+.khifa-overlay.open{opacity:1;visibility:visible}
+.khifa-drawer{position:fixed;z-index:10003;top:0;right:0;height:100dvh;width:min(340px,88vw);background:#071b35;color:#fff;padding:24px 20px;transform:translateX(105%);transition:transform .28s ease;overflow:auto;box-shadow:-18px 0 45px #02081735}
+.khifa-drawer.open{transform:translateX(0)}
+.khifa-drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22;margin-bottom:18px}
+.khifa-brand{font-size:25px;font-weight:800;color:#fff}.khifa-brand span{color:#0EA5E9}
+.khifa-close{border:0;background:#ffffff16;color:white;border-radius:10px;width:38px;height:38px;font-size:24px;cursor:pointer}
+.khifa-drawer nav{display:grid;gap:8px}.khifa-drawer nav a,.khifa-drawer nav button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:12px;background:transparent;color:#eaf4ff;text-decoration:none;font:inherit;text-align:right;cursor:pointer}
+.khifa-drawer nav a:hover,.khifa-drawer nav button:hover{background:#0EA5E9;color:white}
+.khifa-drawer .khifa-user-state{background:#ffffff10;border:1px solid #ffffff20;border-radius:14px;padding:14px;margin-bottom:14px;color:#dbeafe;font-size:14px}
+.khifa-drawer .khifa-register{background:#0EA5E9!important;color:white!important;font-weight:700}
+.khifa-auth-backdrop{position:fixed;inset:0;z-index:10010;background:#0208179c;display:none;align-items:center;justify-content:center;padding:18px}
+.khifa-auth-backdrop.open{display:flex}
+.khifa-auth{width:min(570px,100%);background:#fff;border-radius:22px;padding:25px;box-shadow:0 25px 80px #02081745;color:#0F172A;position:relative;max-height:92dvh;overflow:auto}
+.khifa-auth h2{margin:0 0 8px;font-size:24px}.khifa-auth p{color:#64748B;margin:0 0 18px;line-height:1.8}
+.khifa-auth-close{position:absolute;left:16px;top:16px;border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:22px;cursor:pointer}
+.khifa-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.khifa-role{border:1px solid #dbeafe;border-radius:16px;padding:18px;text-align:center;background:#f8fbff;cursor:pointer;color:#0F172A;font:inherit}
+.khifa-role:hover{border-color:#0EA5E9;background:#eff8ff}.khifa-role strong{display:block;font-size:18px;margin:8px 0}.khifa-role small{color:#64748B;line-height:1.7}
+.khifa-guest{width:100%;padding:13px;border:1px solid #0EA5E9;border-radius:12px;background:white;color:#0369a1;font:inherit;font-weight:700;cursor:pointer}
+.khifa-auth-fields{display:grid;gap:10px;margin:14px 0}.khifa-auth-fields input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.khifa-auth-submit{width:100%;padding:13px;border:0;border-radius:12px;background:#0EA5E9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.khifa-guest-strip{position:fixed;z-index:9998;bottom:14px;left:14px;background:#0F172A;color:white;border-radius:999px;padding:9px 14px;font-size:12px;display:none;align-items:center;gap:10px;box-shadow:0 5px 18px #0f172a30}
+.khifa-guest-strip button{border:0;background:#10B981;color:#052e24;border-radius:999px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:600px){.khifa-role-grid{grid-template-columns:1fr}.khifa-menu-btn{top:10px;right:10px;width:42px;height:42px}.khifa-auth{padding:22px 17px}}
+</style>
+
+<style id="khifa-unified-theme">
+:root{--primary:#0EA5E9;--navy:#0F172A;--green:#10B981;--bg:#F8FAFC;--muted:#64748B;--border:#E2E8F0}
+html{scroll-behavior:smooth}body{background:var(--bg)!important;color:var(--navy)!important;font-family:"IBM Plex Sans Arabic","Readex Pro",Tahoma,Arial,sans-serif!important;direction:rtl}
+body:has(.khifa-drawer){} .container{max-width:1280px!important}
+header,.topbar,.top{background:#fff!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 2px 12px #0f172a08!important}
+.logo,.khifa-brand{font-weight:800!important;letter-spacing:-.4px}.logo{color:#0F172A!important;text-decoration:none!important}.logo span{color:#0EA5E9!important}
+main{min-width:0}.card,.stat-card,.project-card,.listing-card,.form-card{border:1px solid #e2e8f0!important;border-radius:16px!important;box-shadow:0 3px 12px #0f172a08!important}
+button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{border-radius:10px!important}input,select,textarea{border-radius:10px!important}
+.hero{border-radius:20px!important;background:linear-gradient(110deg,#0f766e 0%,#0284c7 48%,#0F172A 100%)!important;color:#fff!important;text-align:right!important}
+.khifa-menu-btn{position:fixed!important;top:15px!important;right:15px!important}
+.khifa-drawer{direction:rtl!important}.khifa-drawer nav a{font-size:15px!important}.khifa-drawer nav a[aria-current="page"]{background:#0EA5E9}
+.khifa-auth{direction:rtl!important;text-align:right!important}.khifa-auth .khifa-role{text-align:center!important}
+.khifa-guest-strip{direction:rtl!important}
+@media(max-width:700px){.container{width:94%!important;padding-left:0!important;padding-right:0!important}.hero{padding:26px 18px!important}.top-actions{gap:8px}.khifa-menu-btn{top:10px!important;right:10px!important}}
+</style>
+<link rel="stylesheet" href="assets/css/shared.css">
+</head>
+<body>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="index.html"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
+  <a class="back" href="index.html">العودة إلى المشاريع ←</a>
+ </div>
+</header>
+
+<main class="container">
+ <div class="breadcrumb"><a href="index.html">الرئيسية ← المشاريع</a> ← تفاصيل المشروع</div>
+ <div class="layout"><section class="card khifa-page-status" role="status">جارٍ تحميل تفاصيل المشروع من خِفّة…</section></div>
+</main>
+
+ <div class="sticky">
+  <div><small>السعر المطلوب</small><br><strong id="stickyPrice">جارٍ تحميل السعر…</strong></div>
+  <button class="btn primary" id="stickyOffer" type="button">قدّم عرضاً</button>
+</div>
+
+<footer>
+ خِفّة Khifa — بيع وشراء المشاريع الرقمية بثقة وأمان
+</footer>
+
+<script type="module" src="assets/js/project.js"></script>
+
+
+
+
+</body>
+</html>

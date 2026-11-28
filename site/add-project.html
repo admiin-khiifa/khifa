@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إضافة مشروع للبيع | Khifa</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --primary:#0F172A;--accent:#0EA5E9;--success:#10B981;
+ --bg:#F8FAFC;--muted:#64748B;--border:#E2E8F0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--primary)}
+.container{width:92%;max-width:1000px;margin:auto}
+header{background:white;border-bottom:1px solid var(--border)}
+.nav{height:72px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:26px;font-weight:700}
+.logo span{color:var(--accent)}
+a{text-decoration:none;color:inherit}
+main{padding:35px 0 60px}
+.heading{margin-bottom:25px}
+.heading h1{font-size:28px;margin-bottom:8px}
+.heading p{color:var(--muted);font-size:14px}
+.progress{display:flex;gap:8px;margin:25px 0}
+.progress span{height:5px;background:#E2E8F0;border-radius:10px;flex:1}
+.progress span.active{background:var(--accent)}
+.card{background:white;border:1px solid var(--border);border-radius:16px;padding:25px;margin-bottom:20px}
+.card h2{font-size:19px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.field{margin-bottom:17px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid var(--border);
+ border-radius:10px;background:white;font:inherit;outline:none;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{min-height:115px;resize:vertical}
+.hint{font-size:11px;color:var(--muted);margin-top:6px}
+.upload{
+ border:2px dashed #CBD5E1;border-radius:12px;padding:25px;
+ text-align:center;cursor:pointer;color:var(--muted);
+}
+.upload strong{display:block;color:var(--primary);margin-bottom:6px}
+.upload input{display:none}
+.files{font-size:12px;color:var(--success);margin-top:10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:13px}
+.check input{width:auto;margin-top:5px}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white}
+.secondary{background:white;border:1px solid var(--border);color:var(--primary)}
+.notice{background:#EFF6FF;padding:15px;border-radius:10px;color:#1D4ED8;font-size:13px;line-height:1.8;margin-bottom:20px}
+.preview{display:none}
+.preview-row{display:flex;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--border);font-size:14px}
+.preview-row span{color:var(--muted)}
+.status{font-size:13px;margin-top:15px;line-height:1.8}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.card{padding:17px}.heading h1{font-size:23px}.actions button{flex:1}}
+</style>
+
+<style id="khifa-shared-ui">
+:root{--khifa-navy:#0F172A;--khifa-blue:#0EA5E9;--khifa-green:#10B981;--khifa-bg:#F8FAFC;--khifa-muted:#64748B}
+.khifa-menu-btn{position:fixed;z-index:10001;top:16px;right:16px;width:46px;height:46px;border:1px solid #dbeafe;border-radius:14px;background:#fff;color:#0F172A;font-size:25px;cursor:pointer;box-shadow:0 4px 16px #0f172a12}
+.khifa-overlay{position:fixed;inset:0;background:#02081780;z-index:10002;opacity:0;visibility:hidden;transition:.25s}
+.khifa-overlay.open{opacity:1;visibility:visible}
+.khifa-drawer{position:fixed;z-index:10003;top:0;right:0;height:100dvh;width:min(340px,88vw);background:#071b35;color:#fff;padding:24px 20px;transform:translateX(105%);transition:transform .28s ease;overflow:auto;box-shadow:-18px 0 45px #02081735}
+.khifa-drawer.open{transform:translateX(0)}
+.khifa-drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22;margin-bottom:18px}
+.khifa-brand{font-size:25px;font-weight:800;color:#fff}.khifa-brand span{color:#0EA5E9}
+.khifa-close{border:0;background:#ffffff16;color:white;border-radius:10px;width:38px;height:38px;font-size:24px;cursor:pointer}
+.khifa-drawer nav{display:grid;gap:8px}.khifa-drawer nav a,.khifa-drawer nav button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:12px;background:transparent;color:#eaf4ff;text-decoration:none;font:inherit;text-align:right;cursor:pointer}
+.khifa-drawer nav a:hover,.khifa-drawer nav button:hover{background:#0EA5E9;color:white}
+.khifa-drawer .khifa-user-state{background:#ffffff10;border:1px solid #ffffff20;border-radius:14px;padding:14px;margin-bottom:14px;color:#dbeafe;font-size:14px}
+.khifa-drawer .khifa-register{background:#0EA5E9!important;color:white!important;font-weight:700}
+.khifa-auth-backdrop{position:fixed;inset:0;z-index:10010;background:#0208179c;display:none;align-items:center;justify-content:center;padding:18px}
+.khifa-auth-backdrop.open{display:flex}
+.khifa-auth{width:min(570px,100%);background:#fff;border-radius:22px;padding:25px;box-shadow:0 25px 80px #02081745;color:#0F172A;position:relative;max-height:92dvh;overflow:auto}
+.khifa-auth h2{margin:0 0 8px;font-size:24px}.khifa-auth p{color:#64748B;margin:0 0 18px;line-height:1.8}
+.khifa-auth-close{position:absolute;left:16px;top:16px;border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:22px;cursor:pointer}
+.khifa-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.khifa-role{border:1px solid #dbeafe;border-radius:16px;padding:18px;text-align:center;background:#f8fbff;cursor:pointer;color:#0F172A;font:inherit}
+.khifa-role:hover{border-color:#0EA5E9;background:#eff8ff}.khifa-role strong{display:block;font-size:18px;margin:8px 0}.khifa-role small{color:#64748B;line-height:1.7}
+.khifa-guest{width:100%;padding:13px;border:1px solid #0EA5E9;border-radius:12px;background:white;color:#0369a1;font:inherit;font-weight:700;cursor:pointer}
+.khifa-auth-fields{display:grid;gap:10px;margin:14px 0}.khifa-auth-fields input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.khifa-auth-submit{width:100%;padding:13px;border:0;border-radius:12px;background:#0EA5E9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.khifa-guest-strip{position:fixed;z-index:9998;bottom:14px;left:14px;background:#0F172A;color:white;border-radius:999px;padding:9px 14px;font-size:12px;display:none;align-items:center;gap:10px;box-shadow:0 5px 18px #0f172a30}
+.khifa-guest-strip button{border:0;background:#10B981;color:#052e24;border-radius:999px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:600px){.khifa-role-grid{grid-template-columns:1fr}.khifa-menu-btn{top:10px;right:10px;width:42px;height:42px}.khifa-auth{padding:22px 17px}}
+</style>
+
+<style id="khifa-unified-theme">
+:root{--primary:#0EA5E9;--navy:#0F172A;--green:#10B981;--bg:#F8FAFC;--muted:#64748B;--border:#E2E8F0}
+html{scroll-behavior:smooth}body{background:var(--bg)!important;color:var(--navy)!important;font-family:"IBM Plex Sans Arabic","Readex Pro",Tahoma,Arial,sans-serif!important;direction:rtl}
+body:has(.khifa-drawer){} .container{max-width:1280px!important}
+header,.topbar,.top{background:#fff!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 2px 12px #0f172a08!important}
+.logo,.khifa-brand{font-weight:800!important;letter-spacing:-.4px}.logo{color:#0F172A!important;text-decoration:none!important}.logo span{color:#0EA5E9!important}
+main{min-width:0}.card,.stat-card,.project-card,.listing-card,.form-card{border:1px solid #e2e8f0!important;border-radius:16px!important;box-shadow:0 3px 12px #0f172a08!important}
+button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{border-radius:10px!important}input,select,textarea{border-radius:10px!important}
+.hero{border-radius:20px!important;background:linear-gradient(110deg,#0f766e 0%,#0284c7 48%,#0F172A 100%)!important;color:#fff!important;text-align:right!important}
+/* Seller's former in-page sidebar is removed: navigation lives only in the drawer. */
+.layout{display:block!important}.layout>.sidebar{display:none!important}.layout>main{width:100%!important;max-width:none!important}
+.khifa-menu-btn{position:fixed!important;top:15px!important;right:15px!important}
+.khifa-drawer{direction:rtl!important}.khifa-drawer nav a{font-size:15px!important}.khifa-drawer nav a[aria-current="page"]{background:#0EA5E9}
+.khifa-auth{direction:rtl!important;text-align:right!important}.khifa-auth .khifa-role{text-align:center!important}
+.khifa-guest-strip{direction:rtl!important}
+@media(max-width:700px){.container{width:94%!important;padding-left:0!important;padding-right:0!important}.hero{padding:26px 18px!important}.top-actions{gap:8px}.khifa-menu-btn{top:10px!important;right:10px!important}}
+</style>
+<link rel="stylesheet" href="assets/css/shared.css">
+</head>
+<body>
+
+<header>
+ <div class="container nav">
+  <a class="logo" href="index.html"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
+  <a href="index.html">العودة للرئيسية ←</a>
+ </div>
+</header>
+
+<main class="container">
+ <div class="heading">
+  <h1>اعرض مشروعك للبيع 🚀</h1>
+  <p>أضف معلومات مشروعك واجعله متاحاً للمشترين والمستثمرين.</p>
+ </div>
+
+ <div class="progress">
+  <span class="active"></span>
+  <span class="active"></span>
+  <span class="active"></span>
+  <span></span>
+ </div>
+
+ <form id="listingForm">
+
+  <section class="card">
+   <h2>01. المعلومات الأساسية</h2>
+
+   <div class="field">
+    <label>نوع المشروع *</label>
+    <select id="type" required>
+     <option value="">اختر نوع المشروع</option>
+     <option>موقع إلكتروني</option>
+     <option>متجر إلكتروني</option>
+     <option>تطبيق Android</option>
+     <option>تطبيق iOS</option>
+     <option>منصة SaaS</option>
+     <option>مشروع رقمي ناشئ</option>
+     <option>حساب أو أصل رقمي قابل للنقل</option>
+     <option>نطاق إلكتروني</option>
+     <option>أصل رقمي آخر</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>اسم المشروع *</label>
+    <input id="name" required minlength="5" maxlength="120" placeholder="مثال: متجر إلكتروني للعطور">
+   </div>
+
+   <div class="field">
+    <label>رابط المشروع</label>
+    <input id="url" type="url" placeholder="https://example.com">
+   </div>
+
+   <div class="field">
+    <label>وصف المشروع *</label>
+    <textarea id="description" required minlength="20" maxlength="10000" placeholder="اشرح فكرة المشروع وطريقة عمله ومميزاته..."></textarea>
+   </div>
+  </section>
+
+  <section class="card">
+   <h2>02. المعلومات المالية والإحصائيات</h2>
+
+   <div class="grid">
+    <div class="field">
+     <label>السعر المطلوب (دج) *</label>
+     <input id="price" type="number" min="1" required placeholder="450000">
+    </div>
+
+    <div class="field">
+     <label>متوسط الربح الشهري (دج)</label>
+     <input id="profit" type="number" min="0" placeholder="35000">
+    </div>
+
+    <div class="field">
+     <label>الزيارات الشهرية</label>
+     <input id="visits" type="number" min="0" placeholder="12500">
+    </div>
+
+    <div class="field">
+     <label>عمر المشروع</label>
+     <select id="age">
+      <option value="">اختر العمر</option>
+      <option>أقل من 6 أشهر</option>
+      <option>6 أشهر إلى سنة</option>
+      <option>سنة إلى سنتين</option>
+      <option>سنتان إلى 3 سنوات</option>
+      <option>أكثر من 3 سنوات</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>مصدر الدخل</label>
+     <select id="income">
+      <option value="">اختر مصدر الدخل</option>
+      <option>المبيعات</option>
+      <option>الإعلانات</option>
+      <option>الاشتراكات</option>
+      <option>العمولات</option>
+      <option>أخرى</option>
+     </select>
+    </div>
+
+    <div class="field">
+     <label>سبب البيع</label>
+     <input id="reason" placeholder="مثال: التفرغ لمشروع آخر">
+    </div>
+   </div>
+
+   <p class="hint">يجب أن تكون الأرقام قابلة للإثبات. لا يُعتبر إدخال البيانات توثيقاً لها.</p>
+  </section>
+
+  <section class="card">
+   <h2>03. صور المشروع</h2>
+   <label class="upload">
+    <strong>📷 اضغط لإضافة صور المشروع</strong>
+    اسحب الصور هنا أو اخترها من جهازك
+    <p class="hint">PNG أو JPG، بحد أقصى 5 صور في هذا النموذج.</p>
+    <input id="images" type="file" accept="image/png,image/jpeg" multiple>
+   </label>
+   <div class="files" id="imageNames"></div>
+  </section>
+
+  <section class="card">
+   <h2>04. إثباتات الملكية والأرباح</h2>
+   <div class="notice">
+    ستستخدم هذه الوثائق لمراجعة الإعلان والتحقق من ملكية الأصول وصحة المعلومات المالية. لا ترفع كلمات المرور أو رموز المصادقة أو مفاتيح الوصول السرية.
+   </div>
+
+   <div class="field">
+    <label>إثبات ملكية المشروع</label>
+    <input id="ownership" type="file" accept=".pdf,.png,.jpg,.jpeg">
+    <p class="hint">يمكن إرفاق مستند ملكية أو إثبات تحكم مناسب.</p>
+   </div>
+
+   <div class="field">
+    <label>إثبات الأرباح أو الزيارات</label>
+    <input id="proof" type="file" accept=".pdf,.png,.jpg,.jpeg">
+    <p class="hint">مثل تقارير مالية أو إحصائيات من أدوات التحليل.</p>
+   </div>
+
+   <label class="check">
+    <input type="checkbox" id="ownershipConfirm">
+    أؤكد أنني أملك المشروع أو أمتلك تفويضاً قانونياً لبيعه، وأن لدي الحق في نقل الأصول المذكورة، وأن عملية النقل لا تخالف شروط مزودي الخدمات.
+   </label>
+  </section>
+
+  <section class="card preview" id="preview">
+   <h2>05. معاينة الإعلان</h2>
+   <div id="previewContent"></div>
+   <div class="actions" style="margin-top:20px">
+    <button class="btn secondary" type="button" onclick="hidePreview()">تعديل البيانات</button>
+    <button class="btn primary" type="button" onclick="saveDraft()">حفظ كمسودة</button>
+   </div>
+  </section>
+
+  <div class="actions">
+   <button class="btn secondary" type="button" onclick="saveDraft()">حفظ كمسودة</button>
+   <button class="btn primary" type="button" onclick="showPreview()">معاينة الإعلان ←</button>
+   <button class="btn primary" id="submitForReview" type="button">إرسال للمراجعة</button>
+  </div>
+
+  <p class="status" id="status"></p>
+ <p style="margin-top:12px"><a href="add-project.html?new=1" style="color:#0EA5E9;font-weight:600">＋ بدء مشروع جديد</a></p>
+ </form>
+</main>
+
+<footer>
+ خِفّة Khifa — بيع وشراء المشاريع الرقمية بثقة وأمان
+</footer>
+
+<script type="module" src="assets/js/add-project.js"></script>
+
+
+
+</body>
+</html>

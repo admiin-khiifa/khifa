@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم البائع | خِفّة</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #0F172A;
+            --blue: #0EA5E9;
+            --green: #10B981;
+            --bg: #F8FAFC;
+            --gray: #64748B;
+            --border: #E2E8F0;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans Arabic', sans-serif;
+            background: var(--bg);
+            color: var(--navy);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .topbar {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            padding: 16px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .logo span {
+            color: var(--blue);
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .avatar {
+            width: 38px;
+            height: 38px;
+            background: #E0F2FE;
+            color: #0284C7;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: bold;
+        }
+
+        .layout {
+            max-width: 1280px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 25px;
+        }
+
+        .sidebar {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 20px;
+            font-size: 17px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin-bottom: 7px;
+            border-radius: 10px;
+            color: var(--gray);
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #E0F2FE;
+            color: #0284C7;
+        }
+
+        main {
+            min-width: 0;
+        }
+
+        .welcome {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 25px;
+            margin-bottom: 5px;
+        }
+
+        .welcome p {
+            color: var(--gray);
+        }
+
+        .btn {
+            padding: 11px 17px;
+            border-radius: 10px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .primary {
+            background: var(--blue);
+            color: white;
+        }
+
+        .primary:hover {
+            background: #0284C7;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .stat-card p {
+            color: var(--gray);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            font-size: 27px;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 19px;
+        }
+
+        .project {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 17px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .project:last-child {
+            border-bottom: none;
+        }
+
+        .project-info h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .project-info p {
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+
+        .published {
+            background: #D1FAE5;
+            color: #047857;
+        }
+
+        .review {
+            background: #FEF3C7;
+            color: #B45309;
+        }
+
+        .draft {
+            background: #F1F5F9;
+            color: #475569;
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .small-btn {
+            border: 1px solid var(--border);
+            background: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+        }
+
+        .small-btn:hover {
+            background: var(--bg);
+        }
+
+        .offer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .offer:last-child {
+            border-bottom: none;
+        }
+
+        .offer p {
+            color: var(--gray);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .offer-price {
+            font-weight: 700;
+            color: var(--green);
+            margin-bottom: 8px;
+        }
+
+        .offer-actions {
+            display: flex;
+            gap: 7px;
+        }
+
+        .accept {
+            background: var(--green);
+            color: white;
+            border: none;
+        }
+
+        .reject {
+            color: #DC2626;
+            background: white;
+            border: 1px solid #FECACA;
+        }
+
+        .empty {
+            color: var(--gray);
+            text-align: center;
+            padding: 25px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gray);
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: flex;
+                overflow-x: auto;
+                gap: 7px;
+                padding: 10px;
+            }
+
+            .sidebar h3 {
+                display: none;
+            }
+
+            .nav-link {
+                white-space: nowrap;
+                margin: 0;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .topbar {
+                padding: 13px 4%;
+            }
+
+            .welcome {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .stats {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 14px;
+            }
+
+            .stat-card h2 {
+                font-size: 22px;
+            }
+
+            .project,
+            .offer {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .project-actions {
+                width: 100%;
+            }
+
+            .section {
+                padding: 15px;
+            }
+        }
+    </style>
+
+<style id="khifa-shared-ui">
+:root{--khifa-navy:#0F172A;--khifa-blue:#0EA5E9;--khifa-green:#10B981;--khifa-bg:#F8FAFC;--khifa-muted:#64748B}
+.khifa-menu-btn{position:fixed;z-index:10001;top:16px;right:16px;width:46px;height:46px;border:1px solid #dbeafe;border-radius:14px;background:#fff;color:#0F172A;font-size:25px;cursor:pointer;box-shadow:0 4px 16px #0f172a12}
+.khifa-overlay{position:fixed;inset:0;background:#02081780;z-index:10002;opacity:0;visibility:hidden;transition:.25s}
+.khifa-overlay.open{opacity:1;visibility:visible}
+.khifa-drawer{position:fixed;z-index:10003;top:0;right:0;height:100dvh;width:min(340px,88vw);background:#071b35;color:#fff;padding:24px 20px;transform:translateX(105%);transition:transform .28s ease;overflow:auto;box-shadow:-18px 0 45px #02081735}
+.khifa-drawer.open{transform:translateX(0)}
+.khifa-drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22;margin-bottom:18px}
+.khifa-brand{font-size:25px;font-weight:800;color:#fff}.khifa-brand span{color:#0EA5E9}
+.khifa-close{border:0;background:#ffffff16;color:white;border-radius:10px;width:38px;height:38px;font-size:24px;cursor:pointer}
+.khifa-drawer nav{display:grid;gap:8px}.khifa-drawer nav a,.khifa-drawer nav button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:12px;background:transparent;color:#eaf4ff;text-decoration:none;font:inherit;text-align:right;cursor:pointer}
+.khifa-drawer nav a:hover,.khifa-drawer nav button:hover{background:#0EA5E9;color:white}
+.khifa-drawer .khifa-user-state{background:#ffffff10;border:1px solid #ffffff20;border-radius:14px;padding:14px;margin-bottom:14px;color:#dbeafe;font-size:14px}
+.khifa-drawer .khifa-register{background:#0EA5E9!important;color:white!important;font-weight:700}
+.khifa-auth-backdrop{position:fixed;inset:0;z-index:10010;background:#0208179c;display:none;align-items:center;justify-content:center;padding:18px}
+.khifa-auth-backdrop.open{display:flex}
+.khifa-auth{width:min(570px,100%);background:#fff;border-radius:22px;padding:25px;box-shadow:0 25px 80px #02081745;color:#0F172A;position:relative;max-height:92dvh;overflow:auto}
+.khifa-auth h2{margin:0 0 8px;font-size:24px}.khifa-auth p{color:#64748B;margin:0 0 18px;line-height:1.8}
+.khifa-auth-close{position:absolute;left:16px;top:16px;border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:22px;cursor:pointer}
+.khifa-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.khifa-role{border:1px solid #dbeafe;border-radius:16px;padding:18px;text-align:center;background:#f8fbff;cursor:pointer;color:#0F172A;font:inherit}
+.khifa-role:hover{border-color:#0EA5E9;background:#eff8ff}.khifa-role strong{display:block;font-size:18px;margin:8px 0}.khifa-role small{color:#64748B;line-height:1.7}
+.khifa-guest{width:100%;padding:13px;border:1px solid #0EA5E9;border-radius:12px;background:white;color:#0369a1;font:inherit;font-weight:700;cursor:pointer}
+.khifa-auth-fields{display:grid;gap:10px;margin:14px 0}.khifa-auth-fields input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+.khifa-auth-submit{width:100%;padding:13px;border:0;border-radius:12px;background:#0EA5E9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.khifa-guest-strip{position:fixed;z-index:9998;bottom:14px;left:14px;background:#0F172A;color:white;border-radius:999px;padding:9px 14px;font-size:12px;display:none;align-items:center;gap:10px;box-shadow:0 5px 18px #0f172a30}
+.khifa-guest-strip button{border:0;background:#10B981;color:#052e24;border-radius:999px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:600px){.khifa-role-grid{grid-template-columns:1fr}.khifa-menu-btn{top:10px;right:10px;width:42px;height:42px}.khifa-auth{padding:22px 17px}}
+</style>
+
+<style id="khifa-unified-theme">
+:root{--primary:#0EA5E9;--navy:#0F172A;--green:#10B981;--bg:#F8FAFC;--muted:#64748B;--border:#E2E8F0}
+html{scroll-behavior:smooth}body{background:var(--bg)!important;color:var(--navy)!important;font-family:"IBM Plex Sans Arabic","Readex Pro",Tahoma,Arial,sans-serif!important;direction:rtl}
+body:has(.khifa-drawer){} .container{max-width:1280px!important}
+header,.topbar,.top{background:#fff!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 2px 12px #0f172a08!important}
+.logo,.khifa-brand{font-weight:800!important;letter-spacing:-.4px}.logo{color:#0F172A!important;text-decoration:none!important}.logo span{color:#0EA5E9!important}
+main{min-width:0}.card,.stat-card,.project-card,.listing-card,.form-card{border:1px solid #e2e8f0!important;border-radius:16px!important;box-shadow:0 3px 12px #0f172a08!important}
+button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{border-radius:10px!important}input,select,textarea{border-radius:10px!important}
+.hero{border-radius:20px!important;background:linear-gradient(110deg,#0f766e 0%,#0284c7 48%,#0F172A 100%)!important;color:#fff!important;text-align:right!important}
+/* Seller's former in-page sidebar is removed: navigation lives only in the drawer. */
+.layout{display:block!important}.layout>.sidebar{display:none!important}.layout>main{width:100%!important;max-width:none!important}
+.khifa-menu-btn{position:fixed!important;top:15px!important;right:15px!important}
+.khifa-drawer{direction:rtl!important}.khifa-drawer nav a{font-size:15px!important}.khifa-drawer nav a[aria-current="page"]{background:#0EA5E9}
+.khifa-auth{direction:rtl!important;text-align:right!important}.khifa-auth .khifa-role{text-align:center!important}
+.khifa-guest-strip{direction:rtl!important}
+@media(max-width:700px){.container{width:94%!important;padding-left:0!important;padding-right:0!important}.hero{padding:26px 18px!important}.top-actions{gap:8px}.khifa-menu-btn{top:10px!important;right:10px!important}}
+</style>
+<link rel="stylesheet" href="assets/css/shared.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="logo" href="index.html"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
+
+    <div class="top-actions">
+            <a href="buyer-dashboard.html" style="color:#64748B;font-size:14px">حساب المشتري</a>
+        <a href="index.html">العودة للمتجر</a>
+        <div class="avatar">م</div>
+    </div>
+</header>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h3>القائمة الرئيسية</h3>
+
+        <a href="#overview" class="nav-link active" onclick="showSection('overview', this)">📊 نظرة عامة</a>
+        <a href="#projects" class="nav-link" onclick="showSection('projects', this)">📁 مشاريعي</a>
+        <a href="#offers" class="nav-link" onclick="showSection('offers', this)">💰 عروض الشراء</a>
+        <a href="#account" class="nav-link" onclick="showSection('account', this)">👤 حسابي</a>
+    </aside>
+
+    <main>
+
+        <section id="overview">
+            <div class="welcome">
+                <div>
+                    <h1>مرحباً بك في لوحة التحكم 👋</h1>
+                    <p>تابع مشاريعك وعروض المشترين من مكان واحد.</p>
+                </div>
+
+                <a href="add-project.html" class="btn primary">
+                    + أضف مشروعاً
+                </a>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <p>مشاريعي</p>
+                    <h2 id="totalProjects">0</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>إجمالي المشاهدات</p>
+                    <h2>1,250</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>عروض الشراء</p>
+                    <h2 id="offersCount">2</h2>
+                </div>
+
+                <div class="stat-card">
+                    <p>المبيعات المكتملة</p>
+                    <h2>1</h2>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2>أحدث مشاريعي</h2>
+                    <button class="small-btn" onclick="showSection('projects')">عرض الكل</button>
+                </div>
+
+                <div id="latestProjects"></div>
+            </div>
+
+            <div class="section">
+                <div class="section-header">
+                    <h2>أحدث عروض الشراء</h2>
+                    <button class="small-btn" onclick="showSection('offers')">عرض الكل</button>
+                </div>
+
+                <div class="offer">
+                    <div>
+                        <h3>متجر إلكتروني للعطور</h3>
+                        <p>عرض من المشتري: أحمد</p>
+                    </div>
+                    <div>
+                        <div class="offer-price">400,000 دج</div>
+                        <div class="offer-actions">
+                            <button class="btn accept" onclick="handleOffer(this, 'قبول')">قبول</button>
+                            <button class="btn reject" onclick="handleOffer(this, 'رفض')">رفض</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="offer">
+                    <div>
+                        <h3>موقع للخدمات الرقمية</h3>
+                        <p>عرض من المشتري: محمد</p>
+                    </div>
+                    <div>
+                        <div class="offer-price">160,000 دج</div>
+                        <div class="offer-actions">
+                            <button class="btn accept" onclick="handleOffer(this, 'قبول')">قبول</button>
+                            <button class="btn reject" onclick="handleOffer(this, 'رفض')">رفض</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="hidden">
+            <div class="section">
+                <div class="section-header">
+                    <h2>إدارة مشاريعي</h2>
+                    <a href="add-project.html" class="btn primary">+ مشروع جديد</a>
+                </div>
+
+                <div id="projectList"></div>
+            </div>
+        </section>
+
+        <section id="offers" class="hidden">
+            <div class="section">
+                <div class="section-header">
+                    <h2>عروض الشراء</h2>
+                </div>
+
+                <p class="empty">ستظهر هنا عروض المشترين المقدمة على مشاريعك.</p>
+            </div>
+        </section>
+
+        <section id="account" class="hidden">
+            <div class="section">
+                <h2>معلومات الحساب</h2>
+                <br>
+                <p>الاسم: مستخدم خِفّة</p>
+                <br>
+                <p>البريد الإلكتروني: user@example.com</p>
+                <br>
+                <p>حالة الحساب: غير موثق</p>
+                <br>
+                <button class="btn primary" onclick="alert('إعدادات الحساب ستضاف لاحقاً')">
+                    تعديل المعلومات
+                </button>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<footer>
+    © 2026 خِفّة | بيع وشراء المشاريع الرقمية بثقة وأمان
+</footer>
+
+<script type="module" src="assets/js/seller-dashboard.js"></script>
+
+
+
+
+</body>
+</html>
