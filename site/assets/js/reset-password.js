@@ -8,6 +8,9 @@ const submitButton = document.getElementById('submitButton');
 let recoverySessionReady = false;
 let recoveryEventSeen = false;
 
+const PASSWORD_MIN_LENGTH = 12;
+const PASSWORD_POLICY_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?`~]).{12,}$/;
+
 function showMessage(message, kind = '') {
   statusBox.textContent = message;
   statusBox.className = `status ${kind}`.trim();
@@ -31,7 +34,32 @@ function showInvalidLink(
   showMessage(message, 'error');
 }
 
-// Register listener early to support legacy recovery links / events.
+function validatePasswordStrength(password) {
+  if (password.length < PASSWORD_MIN_LENGTH) {
+    return 'يجب أن تتكون كلمة المرور من 12 حرفاً على الأقل.';
+  }
+  if (!PASSWORD_POLICY_REGEX.test(password)) {
+    return 'يجب أن تحتوي كلمة المرور على حرف صغير وحرف كبير ورقم ورمز خاص واحد على الأقل (مثل @ أو # أو !).';
+  }
+  return null;
+}
+
+function mapResetError(error) {
+  const code = error?.code || '';
+  const msg = (error?.message || '').toLowerCase();
+
+  if (code === 'weak_password' || msg.includes('password should be at least') || msg.includes('contain at least one character')) {
+    return 'كلمة المرور لا تستوفي الشروط المطلوبة: يجب أن تكون 12 حرفاً على الأقل وتضم حرفاً صغيراً، حرفاً كبيراً، رقماً، ورمزاً خاصاً.';
+  }
+  if (msg.includes('different from the old password') || msg.includes('same password')) {
+    return 'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور السابقة.';
+  }
+  if (msg.includes('session') || msg.includes('expired') || msg.includes('invalid')) {
+    return 'انتهت صلاحية جلسة الاستعادة. اطلب رابط استعادة جديداً.';
+  }
+  return `تعذر تحديث كلمة المرور: ${error?.message || 'خطأ غير متوقع'}`;
+}
+
 const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
   if (event === 'PASSWORD_RECOVERY' && session) {
     recoveryEventSeen = true;
@@ -59,8 +87,14 @@ async function initRecovery() {
 
   const code = query.get('code');
   if (code) {
+    history.replaceState({}, document.title, location.pathname);
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error || !data?.session) {
+      const { data: fallback } = await supabase.auth.getSession();
+      if (fallback?.session) {
+        showForm();
+        return;
+      }
       showInvalidLink('انتهت صلاحية رابط الاستعادة أو تم استخدامه مسبقاً. يرجى طلب رابط جديد.');
       return;
     }
@@ -68,7 +102,6 @@ async function initRecovery() {
     return;
   }
 
-  // Fallback for legacy/hash recovery flows
   const { data: { session }, error } = await supabase.auth.getSession();
   if (error) {
     showInvalidLink();
@@ -80,7 +113,6 @@ async function initRecovery() {
     return;
   }
 
-  // Give PASSWORD_RECOVERY a brief window for legacy flows before declaring invalid.
   setTimeout(() => {
     if (!recoverySessionReady && !recoveryEventSeen) {
       showInvalidLink();
@@ -98,8 +130,9 @@ form.addEventListener('submit', async (event) => {
   const password = document.getElementById('newPassword').value;
   const confirmation = document.getElementById('confirmPassword').value;
 
-  if (password.length < 8) {
-    showMessage('يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.', 'error');
+  const strengthError = validatePasswordStrength(password);
+  if (strengthError) {
+    showMessage(strengthError, 'error');
     return;
   }
   if (password !== confirmation) {
@@ -113,15 +146,14 @@ form.addEventListener('submit', async (event) => {
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
     submitButton.disabled = false;
-    showMessage('تعذر تحديث كلمة المرور. أعد فتح رابط الاستعادة أو اطلب رابطاً جديداً.', 'error');
+    showMessage(mapResetError(error), 'error');
     return;
   }
 
   recoverySessionReady = false;
   form.reset();
-  showMessage('تم تغيير كلمة المرور بنجاح. سيتم تسجيل خروجك الآن…', 'success');
+  showMessage('تم تغيير كلمة المرور بنجاح. سيتم تحويلك لتسجيل الدخول…', 'success');
   await supabase.auth.signOut();
-  history.replaceState({}, document.title, location.pathname);
   setTimeout(() => {
     location.href = 'index.html';
   }, 1200);
