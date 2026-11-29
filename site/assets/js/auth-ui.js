@@ -59,11 +59,6 @@ function authMarkup() {
           <button class="khifa-auth-submit" type="submit">إرسال رابط الاستعادة</button>
           <div class="khifa-auth-links"><button id="khifaRecoverBack" type="button">العودة لتسجيل الدخول</button></div>
         </form>
-        <form id="khifaResetForm" data-auth-view="reset" hidden>
-          <h2>تعيين كلمة مرور جديدة</h2><p>اختر كلمة مرور جديدة لحسابك.</p>
-          <div class="khifa-auth-fields"><label>كلمة المرور الجديدة<input id="khifaNewPassword" type="password" autocomplete="new-password" minlength="8" required></label><label>تأكيد كلمة المرور<input id="khifaConfirmPassword" type="password" autocomplete="new-password" minlength="8" required></label></div>
-          <button class="khifa-auth-submit" type="submit">حفظ كلمة المرور</button>
-        </form>
         <p class="khifa-auth-message" id="khifaAuthMessage" role="status" aria-live="polite"></p>
       </section>
     </div>
@@ -71,9 +66,10 @@ function authMarkup() {
 }
 
 function setView(view) {
-  activeView = view;
+  const safeView = view === 'reset' ? 'choose' : view;
+  activeView = safeView;
   document.querySelectorAll('[data-auth-view]').forEach((node) => {
-    node.hidden = node.dataset.authView !== view;
+    node.hidden = node.dataset.authView !== safeView;
   });
   const message = document.getElementById('khifaAuthMessage');
   showStatus(message, '');
@@ -84,6 +80,10 @@ function showAuthMessage(message, isError = false) {
 }
 
 function openModal(view = 'choose', message = '') {
+  if (view === 'reset') {
+    location.href = 'reset-password.html';
+    return;
+  }
   setView(view);
   const modal = document.getElementById('khifaAuthBackdrop');
   modal?.classList.add('open');
@@ -239,19 +239,6 @@ async function bindAuthForms() {
     });
     if (error) return showAuthMessage(mapSupabaseError(error), true);
     showAuthMessage('إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط آمن لإعادة تعيين كلمة المرور.');
-  });
-
-  document.getElementById('khifaResetForm').addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const password = document.getElementById('khifaNewPassword').value;
-    const confirmation = document.getElementById('khifaConfirmPassword').value;
-    if (password !== confirmation) return showAuthMessage('كلمتا المرور غير متطابقتين.', true);
-    showAuthMessage('جارٍ حفظ كلمة المرور…');
-    const { error } = await supabase.auth.updateUser({ password });
-    if (error) return showAuthMessage(mapSupabaseError(error), true);
-    document.getElementById('khifaResetForm').reset();
-    showAuthMessage('تم تحديث كلمة المرور. يمكنك متابعة استخدام حسابك.');
-    setTimeout(closeModal, 1600);
   });
 }
 
