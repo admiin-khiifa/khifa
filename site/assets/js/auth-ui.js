@@ -6,15 +6,8 @@ let activeView = 'choose';
 let selectedRole = 'buyer';
 let currentContext = null;
 let activeRouteGuard = null;
-let legacyRecoveryPending = false;
 
-// Register immediately so old recovery links redirecting to index.html are not missed.
-supabase.auth.onAuthStateChange((event) => {
-  if (event === 'PASSWORD_RECOVERY') {
-    legacyRecoveryPending = true;
-    if (mounted) setTimeout(() => openModal('reset', 'أدخل كلمة المرور الجديدة.'), 0);
-  }
-});
+// Password recovery is handled exclusively on reset-password.html.
 
 function authMarkup() {
   return `
@@ -298,11 +291,6 @@ function mountOnce() {
   bindAuthForms();
   window.openKhifaAuth = (view = 'choose') => openModal(view);
   window.closeKhifaAuth = closeModal;
-
-  // Keep supporting older recovery emails that still redirect to index.html.
-  if (legacyRecoveryPending) {
-    setTimeout(() => openModal('reset', 'أدخل كلمة المرور الجديدة.'), 0);
-  }
 
   supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
