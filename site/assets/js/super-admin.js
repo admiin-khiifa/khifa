@@ -9,7 +9,7 @@ const statusBox = $('adminStatus');
 const knownPermissions = new Set();
 const roles = ['super_admin', 'admin', 'moderator', 'support', 'analyst'];
 const roleNames = { super_admin: 'Super Admin', admin: 'مدير', moderator: 'مشرف', support: 'دعم', analyst: 'محلل' };
-const projectStatuses = { draft: 'مسودة', published: 'منشور', sold: 'تم البيع', archived: 'مؤرشف' };
+const projectStatuses = { draft: 'مسودة', pending_review: 'بانتظار المراجعة', published: 'منشور', sold: 'تم البيع', archived: 'مؤرشف' };
 const reportStatuses = { open: 'مفتوح', under_review: 'قيد المراجعة', resolved: 'محلول', dismissed: 'مغلق' };
 let users = [];
 let permissions = [];
@@ -73,18 +73,30 @@ async function loadOverview() {
 
 function renderProject(project, documents = []) {
   const moderation = Array.isArray(project.project_moderation) ? project.project_moderation[0] : project.project_moderation;
- const projectDocs = [...uniqueDocsMap.values()];
+  const uniqueDocsMap = new Map();
+  documents
+    .filter((file) => file.project_id === project.id)
+    .forEach((file) => {
+      uniqueDocsMap.set(`${file.document_type}:${file.original_name}`, file);
+    });
+  const projectDocs = [...uniqueDocsMap.values()];
   const docsHtml = projectDocs.map((file) => `<button class="btn light" data-open-document="${escapeHtml(file.storage_path)}">فتح ${file.document_type === 'ownership' ? 'إثبات الملكية' : 'الإثبات المالي'} · ${escapeHtml(file.original_name)}</button>`).join('');
   const disabled = ['sold', 'archived'].includes(project.status);
   return `<article class="item"><div class="item-head"><div><h3>${escapeHtml(project.title)}</h3><p>البائع: ${escapeHtml(project.profiles?.display_name || 'حساب بائع')} · ${escapeHtml(projectTypeNames[project.project_type] || 'مشروع رقمي')} · ${formatMoney(project.price_amount, project.currency)}</p><span class="badge">${escapeHtml(projectStatuses[project.status] || project.status)}</span><span class="badge">${escapeHtml(moderation?.status || 'لا توجد مراجعة')}</span></div></div><p>${escapeHtml(project.description)}</p>${moderation?.moderation_note ? `<p><strong>ملاحظة المراجعة:</strong> ${escapeHtml(moderation.moderation_note)}</p>` : ''}<div class="item-actions">${docsHtml}${can('projects.moderate') && !disabled ? `<input aria-label="ملاحظة المراجعة" maxlength="2000" placeholder="ملاحظة للمراجعة" data-review-note="${escapeHtml(project.id)}"><button class="btn good" data-moderate="approved" data-project-id="${escapeHtml(project.id)}">اعتماد ونشر</button><button class="btn" data-moderate="changes_requested" data-project-id="${escapeHtml(project.id)}">طلب تعديلات</button><button class="btn danger" data-moderate="rejected" data-project-id="${escapeHtml(project.id)}">رفض</button>` : ''}</div></article>`;
 }
 
 async function loadProjects() {
-  if (!can('projects.view')) return $('adminProjects').innerHTML = '<div class="empty">لا تملك صلاحية عرض المشاريع.</div>';
+  if (!can('projects.view')) {
+    $('adminProjects').innerHTML = '<div class="empty">لا تملك صلاحية عرض المشاريع.</div>';
+    return;
+  }
   const { data, error } = await supabase.from('projects')
     .select('id,seller_id,title,description,project_type,status,price_amount,currency,created_at,profiles(display_name),project_moderation(status,moderation_note)')
     .order('created_at', { ascending: false }).limit(100);
-  if (error) return status(mapSupabaseError(error), true);
+  if (error) {
+    status(mapSupabaseError(error), true);
+    return;
+  }
   const ids = (data || []).map((project) => project.id);
   let documents = [];
   if (can('projects.moderate') && ids.length) {
@@ -125,7 +137,7 @@ async function loadReports() {
     .select('id,reporter_id,target_user_id,project_id,offer_id,reason,details,status,resolution_note,created_at')
     .order('created_at', { ascending: false }).limit(100);
   if (error) return status(mapSupabaseError(error), true);
-  $('adminReports').innerHTML = data?.length ? data.map((report) => `<article class="item"><div class="item-head"><div><h3>${escapeHtml(report.reason)}</h3><p>البلاغ: ${escapeHtml(report.id)} · ${new Date(report.created_at).toLocaleString('ar-DZ')}</p><p>المبلّغ: ${escapeHtml(report.reporter_id || 'ضيف')} · المستخدم المستهدف: ${escapeHtml(report.target_user_id || 'غير محدد')}</p><p>المشروع: ${escapeHtml(report.project_id || '—')} · العرض: ${escapeHtml(report.offer_id || '—')}</p></div><span class="badge">${report.status === 'open' ? 'مفتوح' : report.status === 'under_review' ? 'قيد المراجعة' : report.status === 'resolved' ? 'محلول' : 'مغلق'}</span></div><p>${escapeHtml(report.details || 'لا توجد تفاصيل إضافية.')}</p>${report.resolution_note ? `<p><strong>قرار سابق:</strong> ${escapeHtml(report.resolution_note)}</p>` : ''}<div class="item-actions">${can('reports.manage') ? `<button class="btn light" data-report-status="under_review" data-report-id="${escapeHtml(report.id)}">قيد المراجعة</button><button class="btn good" data-report-status="resolved" data-report-id="${escapeHtml(report.id)}">حل البلاغ</button><button class="btn danger" data-report-status="dismissed" data-report-id="${escapeHtml(report.id)}">إغلاق</button>` : ''}</div></article>`).join('') : '<div class="empty">لا توجد بلاغات.</div>';
+  $('adminReports').innerHTML = data?.length ? data.map((report) => `<article class="item"><div class="item-head"><div><h3>${escapeHtml(report.reason)}</h3><p>البلاغ: ${escapeHtml(report.id)} · ${new Date(report.created_at).toLocaleString('ar-DZ')}</p><p>المبلّغ: ${escapeHtml(report.reporter_id || 'ضيف')} · المستخدم المستهدف: ${escapeHtml(report.target_user_id || 'غير محدد')}</p><p>المشروع: ${escapeHtml(report.project_id || '—')} · العرض: ${escapeHtml(report.offer_id || '—')}</p></div><span class="badge">${escapeHtml(reportStatuses[report.status] || report.status)}</span></div><p>${escapeHtml(report.details || 'لا توجد تفاصيل إضافية.')}</p>${report.resolution_note ? `<p><strong>قرار سابق:</strong> ${escapeHtml(report.resolution_note)}</p>` : ''}<div class="item-actions">${can('reports.manage') ? `<button class="btn light" data-report-status="under_review" data-report-id="${escapeHtml(report.id)}">قيد المراجعة</button><button class="btn good" data-report-status="resolved" data-report-id="${escapeHtml(report.id)}">حل البلاغ</button><button class="btn danger" data-report-status="dismissed" data-report-id="${escapeHtml(report.id)}">إغلاق</button>` : ''}</div></article>`).join('') : '<div class="empty">لا توجد بلاغات.</div>';
   $('adminReports').querySelectorAll('[data-report-status]').forEach((button) => button.addEventListener('click', () => updateReport(button)));
 }
 
@@ -333,21 +345,34 @@ async function loadAudit() {
 }
 
 async function refresh(section) {
-  try {
-    if (section === 'projects') await loadProjects();
-    else if (section === 'reports') await loadReports();
-    else if (section === 'offers') await loadOffers();
-    else if (section === 'users') await loadUsers();
-    else if (section === 'roles') await loadRoles();
-    else if (section === 'permissions') await loadPermissions();
-    else if (section === 'categories') await loadCategories();
-    else if (section === 'settings') await loadSettings();
-    else if (section === 'audit') await loadAudit();
-    else await loadOverview();
-  } catch (error) { status(mapSupabaseError(error), true); }
+  if (section === 'projects') await loadProjects();
+  else if (section === 'reports') await loadReports();
+  else if (section === 'offers') await loadOffers();
+  else if (section === 'users') await loadUsers();
+  else if (section === 'roles') await loadRoles();
+  else if (section === 'permissions') await loadPermissions();
+  else if (section === 'categories') await loadCategories();
+  else if (section === 'settings') await loadSettings();
+  else if (section === 'audit') await loadAudit();
+  else await loadOverview();
 }
 
-document.querySelectorAll('[data-refresh]').forEach((button) => button.addEventListener('click', () => refresh(button.dataset.refresh)));
+document.querySelectorAll('[data-refresh]').forEach((button) => {
+  button.addEventListener('click', async (event) => {
+    event.preventDefault();
+    const section = button.dataset.refresh || 'overview';
+    button.disabled = true;
+    try {
+      await refresh(section);
+      status('تم تحديث البيانات.');
+    } catch (error) {
+      status(mapSupabaseError(error), true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+});
+
 $('searchUsers').addEventListener('click', loadUsers);
 $('userSearch').addEventListener('keydown', (event) => { if (event.key === 'Enter') loadUsers(); });
 $('categoryForm').addEventListener('submit', createCategory);
