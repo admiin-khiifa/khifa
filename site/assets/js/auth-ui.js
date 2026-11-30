@@ -103,6 +103,33 @@ function closeModal() {
   document.getElementById('khifaAuthBackdrop')?.classList.remove('open');
 }
 
+function isAuthTriggerElement(element) {
+  if (!element || element.closest('#khifaSharedUI')) return false;
+  const label = (element.textContent || '').replace(/\s+/g, ' ').trim();
+  return /إنشاء حساب|تسجيل الدخول|دخول|حساب جديد/.test(label);
+}
+
+function syncAuthTriggers(context) {
+  const isAuthenticated = Boolean(context);
+  document.querySelectorAll('a,button').forEach((element) => {
+    if (!isAuthTriggerElement(element)) return;
+
+    element.hidden = isAuthenticated;
+    element.style.display = isAuthenticated ? 'none' : '';
+
+    if (!element.hasAttribute('data-auth-bound')) {
+      element.setAttribute('data-auth-bound', 'true');
+      element.addEventListener('click', (event) => {
+        if (currentContext) return;
+        if (element.tagName === 'BUTTON' || element.getAttribute('href') === '#') {
+          event.preventDefault();
+          openModal('choose');
+        }
+      });
+    }
+  });
+}
+
 function renderNavigation(context) {
   const role = context?.profile?.account_type;
   const links = [
@@ -146,6 +173,8 @@ function renderNavigation(context) {
   }
   const sellerCta = document.getElementById('sellerShowcaseCta');
   if (sellerCta) sellerCta.style.display = role === 'seller' ? '' : 'none';
+
+  syncAuthTriggers(context);
 }
 
 function closeDrawer() {
@@ -292,21 +321,6 @@ function mountOnce() {
           console.error('Unable to refresh Khifa session state.', error);
         }
       }, 0);
-    }
-  });
-
-  document.querySelectorAll('a,button').forEach((element) => {
-    const label = (element.textContent || '').trim();
-    if (/تسجيل الدخول|إنشاء حساب|حساب جديد/.test(label)
-      && !element.closest('#khifaSharedUI')
-      && !element.hasAttribute('data-auth-bound')) {
-      element.setAttribute('data-auth-bound', 'true');
-      element.addEventListener('click', (event) => {
-        if (element.tagName === 'BUTTON' || element.getAttribute('href') === '#') {
-          event.preventDefault();
-          openModal('choose');
-        }
-      });
     }
   });
 }
