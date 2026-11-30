@@ -17,6 +17,16 @@ let activeRouteGuard = null;
 
 // Password recovery is handled exclusively on /reset-password.
 
+function hasStoredSupabaseSession() {
+  try {
+    return Object.keys(localStorage).some((key) =>
+      key.startsWith('sb-') && key.endsWith('-auth-token') && Boolean(localStorage.getItem(key))
+    );
+  } catch {
+    return false;
+  }
+}
+
 function authMarkup() {
   return `
     <button class="khifa-menu-btn" id="khifaMenuOpen" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
@@ -106,11 +116,12 @@ function closeModal() {
 function isAuthTriggerElement(element) {
   if (!element || element.closest('#khifaSharedUI')) return false;
   const label = (element.textContent || '').replace(/\s+/g, ' ').trim();
-  return /إنشاء حساب|تسجيل الدخول|دخول|حساب جديد/.test(label);
+  return /إنشاء حساب|تسجيل الدخول|دخول|حساب جديد/.test(label)
+    && !/استكشف المشاريع|حساب المشتري|معلومات الصفقات|كيف تعمل المنصة/.test(label);
 }
 
-function syncAuthTriggers(context) {
-  const isAuthenticated = Boolean(context);
+function syncAuthTriggers(context, optimisticAuth = false) {
+  const isAuthenticated = Boolean(context) || optimisticAuth;
   document.querySelectorAll('a,button').forEach((element) => {
     if (!isAuthTriggerElement(element)) return;
 
@@ -327,6 +338,7 @@ function mountOnce() {
 
 export async function mountSharedUI({ requiredRole = null, requireAdmin = false } = {}) {
   mountOnce();
+  syncAuthTriggers(null, hasStoredSupabaseSession());
   activeRouteGuard = Boolean(requiredRole || requireAdmin);
   try {
     currentContext = await getContext();
