@@ -30,17 +30,17 @@ header{
   position:sticky;top:0;z-index:10;
 }
 .nav{
-  height:76px;display:flex;align-items:center;
-  justify-content:space-between;gap:20px;
+  height:76px;display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:20px;
 }
-.logo{font-size:27px;font-weight:700;color:var(--primary)}
+.logo{font-size:27px;font-weight:700;color:var(--primary);justify-self:start}
 .logo span{color:var(--accent)}
-.navlinks{display:flex;gap:28px;font-size:14px;color:var(--muted)}
-.navlinks a:hover{color:var(--accent)}
-.btn{
-  border:0;border-radius:10px;padding:11px 20px;
-  font-weight:700;cursor:pointer;
+.navlinks{
+  display:flex;gap:28px;font-size:14px;color:var(--muted);
+  justify-content:center;flex-wrap:wrap;
 }
+.navlinks a:hover{color:var(--accent)}
+  .nav-auth{justify-self:end;display:flex;align-items:center}
 .primary{background:var(--accent);color:white}
 .dark{background:var(--primary);color:white}
 .hero{
@@ -221,16 +221,18 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 
 <header>
  <div class="container nav">
-  <a class="logo" href="index.html"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
-  <nav class="navlinks">
-   <a href="#projects">استكشف المشاريع</a>
-   <a href="buyer-dashboard.html">حساب المشتري</a>
-  <a href="#trust">معلومات الصفقات</a>
-   <a href="#">كيف تعمل المنصة؟</a>
+  <a class="logo" href="/"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
+  <nav class="navlinks" aria-label="التنقل العلوي">
+   <a href="/#projects">استكشف المشاريع</a>
+   <a href="/buyer-dashboard">حساب المشتري</a>
+   <a href="/#trust">معلومات الصفقات</a>
+   <a href="/#trust">كيف تعمل المنصة؟</a>
   </nav>
-  <button class="btn dark" onclick="openKhifaAuth()">
-   إنشاء حساب / دخول
-  </button>
+  <div class="nav-auth">
+   <button class="btn dark" type="button" onclick="openKhifaAuth()">
+    إنشاء حساب / دخول
+   </button>
+  </div>
  </div>
 </header>
 
