@@ -1,5 +1,5 @@
 import { mountSharedUI } from './auth-ui.js';
-import { $, arabicProjectTypes, escapeHtml, formatMoney, mapSupabaseError, showStatus } from './core.js';
+import { $, arabicProjectTypes, escapeHtml, formatMoney, mapSupabaseError } from './core.js';
 import { PROJECT_IMAGES_BUCKET, PROJECT_VERIFICATION_BUCKET, supabase } from './supabase.js';
 
 void (async () => {
@@ -117,53 +117,67 @@ async function saveProject(forReview) {
 
   const button = document.activeElement;
   if (button && button.tagName === 'BUTTON') button.disabled = true;
-  setStatus('جارٍ حفظ المشروع…');
-  let saveResult;
+  setStatus(forReview ? 'جارٍ حفظ المشروع وإرساله للمراجعة…' : 'جارٍ حفظ المشروع…');
+
   const payload = getPayload(data);
-  if (projectId) {
-    saveResult = await supabase.from('projects').update(payload)
-      .eq('id', projectId).eq('seller_id', context.user.id).select('id').single();
-  } else {
-    saveResult = await supabase.from('projects').insert({ seller_id: context.user.id, ...payload }).select('id').single();
-  }
+  const saveResult = projectId
+    ? await supabase.from('projects').update(payload)
+        .eq('id', projectId).eq('seller_id', context.user.id).select('id').single()
+    : await supabase.from('projects').insert({ seller_id: context.user.id, ...payload }).select('id').single();
+
   if (saveResult.error) {
     if (button) button.disabled = false;
     console.error('Project save failed', saveResult.error);
     return setStatus(mapSupabaseError(saveResult.error), true);
   }
+
   projectId = saveResult.data.id;
   if (!query.has('id')) history.replaceState(null, '', `add-project.html?id=${encodeURIComponent(projectId)}`);
 
   const uploadErrors = await uploadAttachments(data, images);
-  if (uploadErrors.length) {
-    if (button) button.disabled = false;
-    return setStatus(`تم حفظ المشروع، لكن لم تكتمل بعض المرفقات: ${uploadErrors.join('، ')}`, true);
-  }
 
   if (forReview) {
-    const { error } = await supabase.rpc('khifa_submit_project_for_review', { p_project_id: projectId });
-    if (error) {
+    const { error: reviewError } = await supabase.rpc('khifa_submit_project_for_review', { p_project_id: projectId });
+    if (reviewError) {
       if (button) button.disabled = false;
-      console.error('Project review submission failed', error);
-      return setStatus(mapSupabaseError(error), true);
+      console.error('Project review submission failed', reviewError);
+      return setStatus(mapSupabaseError(reviewError), true);
+    }
+    if (uploadErrors.length) {
+      setStatus(`تم إرسال المشروع للمراجعة، لكن لم يكتمل رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
+      setTimeout(() => { location.href = 'seller-dashboard.html'; }, 1500);
+      return;
     }
     location.href = 'seller-dashboard.html';
     return;
   }
+
   if (button) button.disabled = false;
+  if (uploadErrors.length) {
+    return setStatus(`تم حفظ المسودة، لكن لم يكتمل رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
+  }
   setStatus('حُفظ المشروع كمسودة في قاعدة بيانات خِفّة.');
 }
 
 async function uploadAttachments(data, imageFiles) {
   const errors = [];
   const folder = `${context.user.id}/${projectId}`;
-  const { data: previousImages } = await supabase.from('project_images').select('sort_order').eq('project_id', projectId).order('sort_order', { ascending: false }).limit(1);
-  let sortOrder = (previousImages?.[0]?.sort_order ?? -1) + 1;
-  const imageErrorCount = errors.length;
+
+  const { data: existingImages } = await supabase
+    .from('project_images')
+    .select('alt_text,sort_order')
+    .eq('project_id', projectId)
+    .order('sort_order', { ascending: false });
+
+  const existingImageLabels = new Set((existingImages || []).map((row) => row.alt_text));
+  let sortOrder = (existingImages?.[0]?.sort_order ?? -1) + 1;
+
   for (const file of imageFiles) {
+    const labelText = `صورة ${data.name} - ${file.name}`.slice(0, 255);
     const key = fileFingerprint('image', file);
     const previous = attachmentResults.get(key);
-    if (previous?.state === 'linked') continue;
+    if (previous?.state === 'linked' || existingImageLabels.has(labelText)) continue;
+
     let path = previous?.path;
     if (!path) {
       path = `${folder}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
@@ -171,22 +185,42 @@ async function uploadAttachments(data, imageFiles) {
       if (uploadError) { errors.push(file.name); continue; }
       attachmentResults.set(key, { path, state: 'uploaded' });
     }
-    const { error: rowError } = await supabase.from('project_images').insert({ project_id: projectId, storage_path: path, alt_text: `صورة ${data.name}`, sort_order: sortOrder });
+    const { error: rowError } = await supabase.from('project_images').insert({
+      project_id: projectId,
+      storage_path: path,
+      alt_text: labelText,
+      sort_order: sortOrder,
+    });
     if (rowError) { errors.push(file.name); continue; }
     attachmentResults.set(key, { path, state: 'linked' });
+    existingImageLabels.add(labelText);
     sortOrder += 1;
   }
-  if (imageFiles.length && errors.length === imageErrorCount) {
+  if (imageFiles.length && errors.length === 0) {
     imageInput.value = '';
     imageNames.textContent = 'تم رفع الصور إلى مساحة المشروع.';
   }
 
+  const { data: existingDocs } = await supabase
+    .from('project_verification_files')
+    .select('document_type,original_name')
+    .eq('project_id', projectId);
+
+  const existingDocKeys = new Set((existingDocs || []).map((row) => `${row.document_type}:${row.original_name}`));
+
   for (const [inputId, type] of [['ownership', 'ownership'], ['proof', 'financial']]) {
     const file = $(inputId).files?.[0];
     if (!file) continue;
+    const trimmedName = file.name.slice(0, 255);
+    const docKey = `${type}:${trimmedName}`;
     const key = fileFingerprint(type, file);
     const previous = attachmentResults.get(key);
-    if (previous?.state === 'linked') { $(inputId).value = ''; continue; }
+
+    if (previous?.state === 'linked' || existingDocKeys.has(docKey)) {
+      $(inputId).value = '';
+      continue;
+    }
+
     let path = previous?.path;
     if (!path) {
       path = `${folder}/${type}-${crypto.randomUUID()}-${safeFileName(file.name)}`;
@@ -199,10 +233,14 @@ async function uploadAttachments(data, imageFiles) {
       uploaded_by: context.user.id,
       document_type: type,
       storage_path: path,
-      original_name: file.name.slice(0, 255),
+      original_name: trimmedName,
     });
     if (rowError) errors.push(file.name);
-    else { attachmentResults.set(key, { path, state: 'linked' }); $(inputId).value = ''; }
+    else {
+      attachmentResults.set(key, { path, state: 'linked' });
+      existingDocKeys.add(docKey);
+      $(inputId).value = '';
+    }
   }
   return errors;
 }
