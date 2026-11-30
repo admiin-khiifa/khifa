@@ -1,5 +1,13 @@
 import { supabase } from './supabase.js';
-import { escapeHtml, getContext, mapSupabaseError, showStatus } from './core.js';
+import {
+  APP_ROUTES,
+  escapeHtml,
+  getContext,
+  isCurrentRoute,
+  mapSupabaseError,
+  routeForContext,
+  showStatus,
+} from './core.js';
 
 let mounted = false;
 let activeView = 'choose';
@@ -7,7 +15,7 @@ let selectedRole = 'buyer';
 let currentContext = null;
 let activeRouteGuard = null;
 
-// Password recovery is handled exclusively on reset-password.html.
+// Password recovery is handled exclusively on /reset-password.
 
 function authMarkup() {
   return `
@@ -39,7 +47,7 @@ function authMarkup() {
           <div class="khifa-auth-fields">
             <label>الاسم الكامل<input id="khifaName" name="name" autocomplete="name" maxlength="80" required></label>
             <label>البريد الإلكتروني<input id="khifaEmail" name="email" type="email" autocomplete="email" required></label>
-            <label>كلمة المرور<input id="khifaPassword" name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+            <label>كلمة المرور<input id="khifaPassword" name="password" type="password" autocomplete="new-password" minlength="12" required></label>
           </div>
           <button class="khifa-auth-submit" type="submit">إنشاء الحساب والمتابعة</button>
           <div class="khifa-auth-links"><button id="khifaBackToRoles" type="button">رجوع</button><button id="khifaRegisterLogin" type="button">لدي حساب بالفعل</button></div>
@@ -81,7 +89,7 @@ function showAuthMessage(message, isError = false) {
 
 function openModal(view = 'choose', message = '') {
   if (view === 'reset') {
-    location.href = 'reset-password.html';
+    location.href = APP_ROUTES.resetPassword;
     return;
   }
   setView(view);
@@ -95,20 +103,15 @@ function closeModal() {
   document.getElementById('khifaAuthBackdrop')?.classList.remove('open');
 }
 
-function routeForContext(context) {
-  if (context?.adminRole) return 'super-admin.html';
-  return context?.profile?.account_type === 'seller' ? 'seller-dashboard.html' : 'buyer-dashboard.html';
-}
-
 function renderNavigation(context) {
   const role = context?.profile?.account_type;
   const links = [
-    ['⌂', 'الرئيسية', 'index.html'],
-    ['▦', 'استكشاف المشاريع', 'index.html#projects'],
-    ...(role === 'buyer' ? [['♡', 'المفضلة والعروض', 'buyer-dashboard.html']] : []),
-    ...(role === 'seller' ? [['▣', 'لوحة البائع', 'seller-dashboard.html'], ['＋', 'إضافة مشروع', 'add-project.html']] : []),
-    ...(context?.adminRole ? [['⚙', 'لوحة الإدارة', 'super-admin.html']] : []),
-    ...(context ? [['👤', 'ملفي الشخصي', 'profile.html']] : []),
+    ['⌂', 'الرئيسية', APP_ROUTES.home],
+    ['▦', 'استكشاف المشاريع', APP_ROUTES.explore],
+    ...(role === 'buyer' ? [['♡', 'المفضلة والعروض', APP_ROUTES.buyerDashboard]] : []),
+    ...(role === 'seller' ? [['▣', 'لوحة البائع', APP_ROUTES.sellerDashboard], ['＋', 'إضافة مشروع', APP_ROUTES.addProject]] : []),
+    ...(context?.adminRole ? [['⚙', 'لوحة الإدارة', APP_ROUTES.superAdmin]] : []),
+    ...(context ? [['👤', 'ملفي الشخصي', APP_ROUTES.profile]] : []),
   ];
   const nav = document.getElementById('khifaDrawerLinks');
   nav.replaceChildren();
@@ -116,7 +119,7 @@ function renderNavigation(context) {
     const link = document.createElement('a');
     link.href = href;
     link.innerHTML = `<span style="font-size:20px;width:25px">${icon}</span>${label}`;
-    if (location.pathname.endsWith(href)) link.setAttribute('aria-current', 'page');
+    if (!href.includes('#') && isCurrentRoute(href)) link.setAttribute('aria-current', 'page');
     nav.append(link);
   });
   const state = document.getElementById('khifaUserState');
@@ -193,7 +196,7 @@ async function bindAuthForms() {
       password,
       options: {
         data: { display_name: name, account_type: selectedRole },
-        emailRedirectTo: `${location.origin}/index.html`,
+        emailRedirectTo: `${location.origin}${APP_ROUTES.home}`,
       },
     });
     if (error) return showAuthMessage(mapSupabaseError(error), true);
@@ -235,7 +238,7 @@ async function bindAuthForms() {
     showAuthMessage('جارٍ إرسال رابط الاستعادة…');
     const email = document.getElementById('khifaRecoverEmail').value.trim();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${location.origin}/reset-password.html`,
+      redirectTo: `${location.origin}${APP_ROUTES.resetPassword}`,
     });
     if (error) return showAuthMessage(mapSupabaseError(error), true);
     showAuthMessage('إذا كان البريد مسجلاً، فستصلك رسالة تحتوي على رابط آمن لإعادة تعيين كلمة المرور.');
@@ -262,7 +265,7 @@ function mountOnce() {
     if (!confirm('هل تريد تسجيل الخروج؟')) return;
     const { error } = await supabase.auth.signOut();
     if (error) showAuthMessage(mapSupabaseError(error), true);
-    else location.href = 'index.html';
+    else location.href = APP_ROUTES.home;
   });
   document.getElementById('khifaContinueGuest').addEventListener('click', () => {
     if (currentContext) {
@@ -270,7 +273,7 @@ function mountOnce() {
       return;
     }
     closeModal();
-    if (activeRouteGuard) location.href = 'index.html';
+    if (activeRouteGuard) location.href = APP_ROUTES.home;
   });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') { closeDrawer(); closeModal(); }
@@ -327,7 +330,7 @@ export async function mountSharedUI({ requiredRole = null, requireAdmin = false 
   if (currentContext?.suspended && activeRouteGuard) {
     document.querySelector('main')?.setAttribute('hidden', '');
     alert('هذا الحساب موقوف مؤقتاً. تواصل مع إدارة خِفّة.');
-    location.replace('index.html');
+    location.replace(APP_ROUTES.home);
     return null;
   }
   if (requireAdmin && !currentContext?.adminRole) {
