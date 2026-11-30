@@ -1,7 +1,16 @@
 {
   "outputDirectory": "site",
-  "cleanUrls": false,
+  "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/buyer-dashboard.html", "destination": "/buyer-dashboard", "permanent": true },
+    { "source": "/seller-dashboard.html", "destination": "/seller-dashboard", "permanent": true },
+    { "source": "/add-project.html", "destination": "/add-project", "permanent": true },
+    { "source": "/super-admin.html", "destination": "/super-admin", "permanent": true },
+    { "source": "/profile.html", "destination": "/profile", "permanent": true },
+    { "source": "/reset-password.html", "destination": "/reset-password", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(.*)",
