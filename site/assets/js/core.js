@@ -30,6 +30,36 @@ export const projectIcons = {
   domain: '🔗', template: '🎨', tool: '🧰', other: '💼',
 };
 
+export const APP_ROUTES = Object.freeze({
+  home: '/',
+  explore: '/#projects',
+  buyerDashboard: '/buyer-dashboard',
+  sellerDashboard: '/seller-dashboard',
+  addProject: '/add-project',
+  superAdmin: '/super-admin',
+  profile: '/profile',
+  resetPassword: '/reset-password',
+});
+
+export function normalizePath(pathname = location.pathname) {
+  const cleaned = String(pathname || '/').replace(/\/+$/, '') || '/';
+  return cleaned === '/index.html' || cleaned === '/index'
+    ? '/'
+    : cleaned.replace(/\.html$/i, '');
+}
+
+export function isCurrentRoute(targetHref) {
+  const targetPath = normalizePath(String(targetHref || '').split('#')[0] || '/');
+  return normalizePath(location.pathname) === targetPath;
+}
+
+export function routeForContext(context) {
+  if (context?.adminRole) return APP_ROUTES.superAdmin;
+  return context?.profile?.account_type === 'seller'
+    ? APP_ROUTES.sellerDashboard
+    : APP_ROUTES.buyerDashboard;
+}
+
 export async function getContext() {
   const { data: { session }, error: sessionError } = await supabase.auth.getSession();
   if (sessionError || !session?.user) return null;
