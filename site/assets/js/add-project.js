@@ -15,6 +15,25 @@ let projectId = query.get('id');
 let categories = [];
 const attachmentResults = new Map();
 
+function getNormalizedImageMime(file) {
+  const mime = String(file?.type || '').toLowerCase();
+  if (mime === 'image/png') return 'image/png';
+  if (mime === 'image/jpeg' || mime === 'image/jpg') return 'image/jpeg';
+  const ext = String(file?.name || '').split('.').pop()?.toLowerCase() || '';
+  if (ext === 'png') return 'image/png';
+  if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+  return '';
+}
+
+function validateImageFile(file) {
+  const normalizedMime = getNormalizedImageMime(file);
+  if (!normalizedMime) return `الصورة "${file.name}" يجب أن تكون بصيغة JPG أو PNG.`;
+  if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+    return `حجم الصورة "${file.name}" يجب أن يكون أكبر من 0 وألا يتجاوز 5MB.`;
+  }
+  return null;
+}
+
 function collectData() {
   return {
     type: $('type').value,
@@ -103,14 +122,15 @@ async function saveProject(forReview) {
   if (errorMessage) return setStatus(errorMessage, true);
   if (!form.reportValidity()) return;
 
-  const images = [...imageInput.files];
+  const images = [...(imageInput?.files || [])];
   if (images.length > 5) return setStatus('الحد الأقصى هو 5 صور في كل عملية رفع.', true);
-  if (images.some((file) => !['image/png', 'image/jpeg'].includes(file.type) || file.size > 5 * 1024 * 1024)) {
-    return setStatus('تأكد من أن الصور JPG أو PNG وألا يتجاوز حجم الصورة 5MB.', true);
+  for (const file of images) {
+    const imgError = validateImageFile(file);
+    if (imgError) return setStatus(imgError, true);
   }
   for (const inputId of ['ownership', 'proof']) {
-    const file = $(inputId).files?.[0];
-    if (file && (!['application/pdf', 'image/png', 'image/jpeg'].includes(file.type) || file.size > 10 * 1024 * 1024)) {
+    const file = $(inputId)?.files?.[0];
+    if (file && (!['application/pdf', 'image/png', 'image/jpeg', 'image/jpg'].includes(String(file.type || '').toLowerCase()) || file.size > 10 * 1024 * 1024)) {
       return setStatus('المستندات يجب أن تكون PDF أو JPG أو PNG وألا تتجاوز 10MB.', true);
     }
   }
@@ -132,7 +152,7 @@ async function saveProject(forReview) {
   }
 
   projectId = saveResult.data.id;
-  if (!query.has('id')) history.replaceState(null, '', `add-project.html?id=${encodeURIComponent(projectId)}`);
+  if (!query.has('id')) history.replaceState(null, '', `/add-project?id=${encodeURIComponent(projectId)}`);
 
   const uploadErrors = await uploadAttachments(data, images);
 
@@ -144,17 +164,17 @@ async function saveProject(forReview) {
       return setStatus(mapSupabaseError(reviewError), true);
     }
     if (uploadErrors.length) {
-      setStatus(`تم إرسال المشروع للمراجعة، لكن لم يكتمل رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
-      setTimeout(() => { location.href = 'seller-dashboard.html'; }, 1500);
+      setStatus(`تم إرسال المشروع للمراجعة، لكن تعذر رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
+      setTimeout(() => { location.href = '/seller-dashboard'; }, 1500);
       return;
     }
-    location.href = 'seller-dashboard.html';
+    location.href = '/seller-dashboard';
     return;
   }
 
   if (button) button.disabled = false;
   if (uploadErrors.length) {
-    return setStatus(`تم حفظ المسودة، لكن لم يكتمل رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
+    return setStatus(`تم حفظ المسودة، لكن تعذر رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
   }
   setStatus('حُفظ المشروع كمسودة في قاعدة بيانات خِفّة.');
 }
@@ -173,6 +193,7 @@ async function uploadAttachments(data, imageFiles) {
   let sortOrder = (existingImages?.[0]?.sort_order ?? -1) + 1;
 
   for (const file of imageFiles) {
+    const contentType = getNormalizedImageMime(file) || 'image/jpeg';
     const labelText = `صورة ${data.name} - ${file.name}`.slice(0, 255);
     const key = fileFingerprint('image', file);
     const previous = attachmentResults.get(key);
@@ -181,8 +202,14 @@ async function uploadAttachments(data, imageFiles) {
     let path = previous?.path;
     if (!path) {
       path = `${folder}/${crypto.randomUUID()}-${safeFileName(file.name)}`;
-      const { error: uploadError } = await supabase.storage.from(PROJECT_IMAGES_BUCKET).upload(path, file, { upsert: false, contentType: file.type });
-      if (uploadError) { errors.push(file.name); continue; }
+      const { error: uploadError } = await supabase.storage
+        .from(PROJECT_IMAGES_BUCKET)
+        .upload(path, file, { upsert: false, contentType });
+      if (uploadError) {
+        console.error('Image upload failed', file.name, uploadError);
+        errors.push(`${file.name} (${mapSupabaseError(uploadError)})`);
+        continue;
+      }
       attachmentResults.set(key, { path, state: 'uploaded' });
     }
     const { error: rowError } = await supabase.from('project_images').insert({
@@ -191,12 +218,16 @@ async function uploadAttachments(data, imageFiles) {
       alt_text: labelText,
       sort_order: sortOrder,
     });
-    if (rowError) { errors.push(file.name); continue; }
+    if (rowError) {
+      console.error('Image row insert failed', file.name, rowError);
+      errors.push(`${file.name} (${mapSupabaseError(rowError)})`);
+      continue;
+    }
     attachmentResults.set(key, { path, state: 'linked' });
     existingImageLabels.add(labelText);
     sortOrder += 1;
   }
-  if (imageFiles.length && errors.length === 0) {
+  if (imageFiles.length && errors.length === 0 && imageInput && imageNames) {
     imageInput.value = '';
     imageNames.textContent = 'تم رفع الصور إلى مساحة المشروع.';
   }
@@ -209,7 +240,7 @@ async function uploadAttachments(data, imageFiles) {
   const existingDocKeys = new Set((existingDocs || []).map((row) => `${row.document_type}:${row.original_name}`));
 
   for (const [inputId, type] of [['ownership', 'ownership'], ['proof', 'financial']]) {
-    const file = $(inputId).files?.[0];
+    const file = $(inputId)?.files?.[0];
     if (!file) continue;
     const trimmedName = file.name.slice(0, 255);
     const docKey = `${type}:${trimmedName}`;
@@ -224,8 +255,14 @@ async function uploadAttachments(data, imageFiles) {
     let path = previous?.path;
     if (!path) {
       path = `${folder}/${type}-${crypto.randomUUID()}-${safeFileName(file.name)}`;
-      const { error: uploadError } = await supabase.storage.from(PROJECT_VERIFICATION_BUCKET).upload(path, file, { upsert: false, contentType: file.type });
-      if (uploadError) { errors.push(file.name); continue; }
+      const { error: uploadError } = await supabase.storage
+        .from(PROJECT_VERIFICATION_BUCKET)
+        .upload(path, file, { upsert: false, contentType: file.type || undefined });
+      if (uploadError) {
+        console.error('Verification file upload failed', file.name, uploadError);
+        errors.push(`${file.name} (${mapSupabaseError(uploadError)})`);
+        continue;
+      }
       attachmentResults.set(key, { path, state: 'uploaded' });
     }
     const { error: rowError } = await supabase.from('project_verification_files').insert({
@@ -235,8 +272,10 @@ async function uploadAttachments(data, imageFiles) {
       storage_path: path,
       original_name: trimmedName,
     });
-    if (rowError) errors.push(file.name);
-    else {
+    if (rowError) {
+      console.error('Verification file row insert failed', file.name, rowError);
+      errors.push(`${file.name} (${mapSupabaseError(rowError)})`);
+    } else {
       attachmentResults.set(key, { path, state: 'linked' });
       existingDocKeys.add(docKey);
       $(inputId).value = '';
@@ -260,7 +299,8 @@ async function loadCategories() {
   const select = document.createElement('select');
   select.id = 'category';
   select.innerHTML = `<option value="">اختر تصنيفاً (اختياري)</option>${categories.map((category) => `<option value="${escapeHtml(category.id)}">${escapeHtml(category.name)}</option>`).join('')}`;
-  const typeField = $('type').closest('.field');
+  const typeField = $('type')?.closest('.field');
+  if (!typeField) return;
   const wrapper = document.createElement('div');
   wrapper.className = 'field';
   wrapper.innerHTML = '<label for="category">تصنيف المشروع</label>';
@@ -280,7 +320,7 @@ async function loadExistingProject() {
   }
   const typeValue = Object.entries(arabicProjectTypes).find(([, code]) => code === data.project_type)?.[0];
   $('type').value = typeValue || 'أصل رقمي آخر';
-  $('category').value = data.category_id || '';
+  if ($('category')) $('category').value = data.category_id || '';
   $('name').value = data.title;
   $('url').value = data.project_url || '';
   $('description').value = data.description;
@@ -290,20 +330,29 @@ async function loadExistingProject() {
   $('age').value = data.project_age || '';
   $('income').value = data.income_source || '';
   $('reason').value = data.sale_reason || '';
-  document.querySelector('.heading h1').textContent = 'تعديل بيانات المشروع';
+  const heading = document.querySelector('.heading h1');
+  if (heading) heading.textContent = 'تعديل بيانات المشروع';
 }
 
-imageInput.addEventListener('change', () => {
-  const files = [...imageInput.files];
-  if (files.length > 5 || files.some((file) => !['image/png', 'image/jpeg'].includes(file.type) || file.size > 5 * 1024 * 1024)) {
+imageInput?.addEventListener('change', () => {
+  const files = [...(imageInput.files || [])];
+  if (files.length > 5) {
     imageInput.value = '';
-    imageNames.textContent = 'اختر حتى 5 صور بصيغة JPG أو PNG وبحجم أقصى 5MB للصورة.';
+    if (imageNames) imageNames.textContent = 'الحد الأقصى هو 5 صور في كل عملية رفع.';
     return;
   }
-  imageNames.textContent = files.map((file) => file.name).join('، ');
+  for (const file of files) {
+    const imgError = validateImageFile(file);
+    if (imgError) {
+      imageInput.value = '';
+      if (imageNames) imageNames.textContent = imgError;
+      return;
+    }
+  }
+  if (imageNames) imageNames.textContent = files.map((file) => file.name).join('، ');
 });
 
-$('ownershipConfirm').removeAttribute('required');
+$('ownershipConfirm')?.removeAttribute('required');
 document.querySelectorAll('input,select,textarea').forEach((field) => {
   if (!field.id) return;
   const label = field.closest('.field')?.querySelector('label');
