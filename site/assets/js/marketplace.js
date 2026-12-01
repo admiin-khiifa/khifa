@@ -10,8 +10,6 @@ const searchToggle = document.getElementById('searchToggle');
 const searchPanel = document.getElementById('navSearchPanel');
 const typeToggle = document.getElementById('typeMenuToggle');
 const typeMenu = document.getElementById('typeMenu');
-const categoryChips = document.getElementById('categoryChips');
-const bentoCardsGrid = document.getElementById('bentoCardsGrid');
 const hero = document.getElementById('heroInteractiveContainer');
 const heroCanvas = document.getElementById('heroNodeCanvas');
 
@@ -42,16 +40,6 @@ const STEP_ICONS = [
   '<svg viewBox="0 0 72 64" fill="none" aria-hidden="true"><path d="m7 20 13-8 13 8-8 8-6-4-6 5-6-9Zm58 0-13-8-13 8 8 8 6-4 6 5 6-9Z" fill="#F3F5F9" stroke="#0B0F19" stroke-width="2.5" stroke-linejoin="round"/><path d="m22 31 8 9c3 3 7-1 5-4l-5-6m6 1 6 8c2 3 7 0 5-3l-6-8m7 3 5 7c2 3 6 0 4-3l-8-12m-25 3-4 5c-2 3 2 6 5 3l4-4m18 16c7-1 11-5 12-12" stroke="#2563EB" stroke-width="3" stroke-linecap="round"/><path d="M34 24h4" stroke="#0B0F19" stroke-width="3" stroke-linecap="round"/></svg>',
   '<svg viewBox="0 0 72 64" fill="none" aria-hidden="true"><path d="M36 5 59 14v16c0 14-9 23-23 29C22 53 13 44 13 30V14L36 5Z" fill="#F3F5F9" stroke="#0B0F19" stroke-width="3"/><path d="m25 32 8 8 16-18" stroke="#2563EB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="61" cy="9" r="3" fill="#2563EB"/><circle cx="9" cy="43" r="2" fill="#0B0F19"/></svg>',
 ];
-
-const CATEGORY_ART = {
-  websites: '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><rect x="22" y="20" width="136" height="96" rx="15" fill="#FFFFFF" stroke="#0B0F19" stroke-width="5"/><path d="M22 42h136" stroke="#0B0F19" stroke-width="5"/><circle cx="39" cy="31" r="4" fill="#2563EB"/><circle cx="53" cy="31" r="4" fill="#0B0F19"/><circle cx="67" cy="31" r="4" fill="#F3F5F9" stroke="#0B0F19" stroke-width="2"/><rect x="38" y="58" width="42" height="42" rx="8" fill="#2563EB"/><path d="M93 62h46M93 75h34M93 89h40" stroke="#0B0F19" stroke-width="6" stroke-linecap="round"/></svg>',
-  ecommerce: '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><rect x="32" y="24" width="116" height="92" rx="16" fill="#FFFFFF" stroke="#0B0F19" stroke-width="5"/><path d="M32 50h116" stroke="#0B0F19" stroke-width="5"/><rect x="49" y="66" width="34" height="33" rx="7" fill="#2563EB"/><rect x="93" y="66" width="37" height="8" rx="4" fill="#0B0F19"/><rect x="93" y="82" width="29" height="7" rx="3.5" fill="#2563EB"/><rect x="93" y="96" width="37" height="6" rx="3" fill="#0B0F19"/></svg>',
-  'mobile-apps': '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><rect x="57" y="8" width="66" height="124" rx="17" fill="#0B0F19"/><rect x="63" y="20" width="54" height="99" rx="9" fill="#FFFFFF"/><rect x="70" y="34" width="19" height="19" rx="5" fill="#2563EB"/><rect x="94" y="34" width="16" height="19" rx="5" fill="#F3F5F9" stroke="#0B0F19" stroke-width="2"/><rect x="70" y="60" width="40" height="7" rx="3.5" fill="#0B0F19"/><rect x="70" y="74" width="31" height="6" rx="3" fill="#2563EB"/><rect x="70" y="88" width="40" height="20" rx="6" fill="#F3F5F9" stroke="#0B0F19" stroke-width="2"/></svg>',
-  saas: '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><path d="m90 18 59 31-59 31-59-31 59-31Z" fill="#FFFFFF" stroke="#0B0F19" stroke-width="4"/><path d="m31 64 59 31 59-31" fill="#2563EB" stroke="#0B0F19" stroke-width="4" stroke-linejoin="round"/><path d="m31 80 59 31 59-31" fill="#F3F5F9" stroke="#0B0F19" stroke-width="4" stroke-linejoin="round"/></svg>',
-  domains: '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><circle cx="90" cy="67" r="49" fill="#FFFFFF" stroke="#0B0F19" stroke-width="5"/><path d="M41 67h98M90 18c14 14 21 30 21 49s-7 35-21 49c-14-14-21-30-21-49s7-35 21-49Z" stroke="#2563EB" stroke-width="4"/><path d="M53 42h74M53 92h74" stroke="#0B0F19" stroke-width="3"/><rect x="65" y="103" width="50" height="23" rx="11.5" fill="#0B0F19"/><circle cx="127" cy="28" r="8" fill="#2563EB"/></svg>',
-  templates: '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><rect x="25" y="22" width="112" height="84" rx="12" fill="#FFFFFF" stroke="#0B0F19" stroke-width="4" transform="rotate(-8 25 22)"/><rect x="47" y="32" width="111" height="83" rx="12" fill="#F3F5F9" stroke="#0B0F19" stroke-width="4"/><rect x="61" y="47" width="30" height="26" rx="5" fill="#2563EB"/><path d="M101 50h41M101 61h31M61 84h81M61 96h62" stroke="#0B0F19" stroke-width="5" stroke-linecap="round"/></svg>',
-  'digital-tools': '<svg viewBox="0 0 180 140" fill="none" aria-hidden="true"><path d="m90 15 19 17 24-2 5 24 18 17-18 18-5 24-24-2-19 17-19-17-24 2-5-24-18-18 18-17 5-24 24 2 19-17Z" fill="#F3F5F9" stroke="#0B0F19" stroke-width="4"/><circle cx="90" cy="73" r="28" fill="#FFFFFF" stroke="#2563EB" stroke-width="5"/><path d="M90 53v40M70 73h40" stroke="#0B0F19" stroke-width="7" stroke-linecap="round"/><circle cx="137" cy="31" r="8" fill="#2563EB"/></svg>',
-};
 
 let projects = [];
 let categories = [];
@@ -93,14 +81,6 @@ function renderProvider(profile) {
   </article>`;
 }
 
-function renderCategoryCard({ slug, name, count }) {
-  return `<article class="bento-card" data-category-card="${slug}">
-    <div class="bento-card-heading"><h3><a href="#category-${slug}">${escapeHtml(name)}</a></h3><span class="category-count">${count.toLocaleString('ar-DZ')} مشروع</span></div>
-    <div class="category-illustration">${CATEGORY_ART[slug] || CATEGORY_ART.websites}</div>
-    <div class="card-cutout-corner"><a class="card-cutout-link" href="#category-${slug}" aria-label="استكشف مشاريع ${escapeHtml(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg></a></div>
-  </article>`;
-}
-
 function render() {
   const query = (searchInput?.value || '').trim().toLocaleLowerCase('ar');
   const visibleCategories = CATEGORY_ORDER.map(({ slug, name }) => {
@@ -114,17 +94,12 @@ function render() {
     const providers = slug === 'saas'
       ? serviceProviders.filter((profile) => `${profile.display_name || ''} ${profile.bio || ''}`.toLocaleLowerCase('ar').includes(query))
       : [];
-    return { slug, name, category, categoryProjects, providers, count: categoryProjects.length + providers.length };
+    return { slug, name, category, categoryProjects, providers };
   });
-  if (categoryChips) {
-    categoryChips.innerHTML = CATEGORY_ORDER.map(({ slug, name }) =>
-      `<a class="category-pill" href="#category-${slug}">${escapeHtml(name)}</a>`
-    ).join('');
-  }
-  if (bentoCardsGrid) bentoCardsGrid.innerHTML = visibleCategories.map(renderCategoryCard).join('');
   let visibleItems = 0;
 
-  categorySections.innerHTML = visibleCategories.filter(({ category }) => category).map(({ slug, name, categoryProjects, providers, count: itemCount }) => {
+  categorySections.innerHTML = visibleCategories.filter(({ category }) => category).map(({ slug, name, categoryProjects, providers }) => {
+    const itemCount = categoryProjects.length + providers.length;
     visibleItems += itemCount;
     const rowContent = itemCount
       ? `${categoryProjects.map(renderProject).join('')}${providers.map(renderProvider).join('')}`
