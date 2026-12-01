@@ -1,5 +1,5 @@
 import { mountSharedUI } from './auth-ui.js';
-import { escapeHtml, formatMoney, projectTypeNames } from './core.js';
+import { escapeHtml, formatMoney, mapSupabaseError, projectTypeNames } from './core.js';
 import { supabase } from './supabase.js';
 
 void (async () => {
@@ -55,8 +55,9 @@ function renderOffers() {
 
 function renderOffer(offer) {
   const buyerName = offer.profiles?.display_name || 'مشتري على خِفّة';
+  const lastUpdated = new Date(offer.updated_at || offer.created_at).toLocaleDateString('ar-DZ');
   const canRespond = offer.status === 'pending';
-  return `<div class="offer"><div><h3>${escapeHtml(offer.projects?.title || 'مشروعك')}</h3><p>عرض من المشتري: ${escapeHtml(buyerName)}<br>${escapeHtml(offer.message || 'بدون رسالة')}<br><span class="status">${offerNames[offer.status] || offer.status}</span></p>${offer.status === 'accepted' ? `<a class="small-btn" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع المشتري</a>` : ''}</div><div><div class="offer-price">${formatMoney(offer.price_amount, offer.currency)}</div>${canRespond ? `<div class="offer-actions"><button class="btn accept" data-offer-action="accepted" data-offer-id="${escapeHtml(offer.id)}">قبول</button><button class="btn reject" data-offer-action="rejected" data-offer-id="${escapeHtml(offer.id)}">رفض</button></div>` : ''}</div></div>`;
+  return `<div class="offer"><div><h3>${escapeHtml(offer.projects?.title || 'مشروعك')}</h3><p>عرض من المشتري: ${escapeHtml(buyerName)}<br>${escapeHtml(offer.message || 'بدون رسالة')}<br><span class="status">${offerNames[offer.status] || offer.status}</span><br><small>آخر تحديث: ${escapeHtml(lastUpdated)}</small></p>${offer.status === 'accepted' ? `<a class="small-btn" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع المشتري</a>` : ''}</div><div><div class="offer-price">${formatMoney(offer.price_amount, offer.currency)}</div>${canRespond ? `<div class="offer-actions"><button class="btn accept" data-offer-action="accepted" data-offer-id="${escapeHtml(offer.id)}">قبول</button><button class="btn reject" data-offer-action="rejected" data-offer-id="${escapeHtml(offer.id)}">رفض</button></div>` : ''}</div></div>`;
 }
 
 function bindProjectButtons() {
@@ -98,13 +99,21 @@ async function respondToOffer(button) {
   const label = action === 'accepted' ? 'قبول' : 'رفض';
   if (!confirm(`هل تريد ${label} العرض؟`)) return;
   button.disabled = true;
-  const { error } = await supabase.from('offers').update({ status: action }).eq('id', button.dataset.offerId).eq('status', 'pending');
-  if (error) {
+  try {
+    const { data, error } = await supabase.from('offers').update({ status: action })
+      .eq('id', button.dataset.offerId).eq('status', 'pending').select('id').maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      alert('لم يعد العرض بانتظار الرد. تم تحديث قائمة العروض.');
+      await load();
+      return;
+    }
+    await load();
+  } catch (error) {
+    console.error('Seller offer response failed', error);
     button.disabled = false;
-    alert('تعذر تحديث العرض. قد يكون قد تغير بالفعل.');
-    return;
+    alert(`تعذر ${label} العرض: ${mapSupabaseError(error)}`);
   }
-  await load();
 }
 
 function showSection(sectionId, element) {
@@ -120,8 +129,8 @@ async function load() {
   const [projectResult, offerResult] = await Promise.all([
     supabase.from('projects').select('id,title,project_type,status,price_amount,currency,monthly_visits,created_at,updated_at,project_moderation(status,moderation_note)')
       .eq('seller_id', context.user.id).order('updated_at', { ascending: false }),
-    supabase.from('offers').select('id,project_id,buyer_id,price_amount,currency,message,status,created_at,projects!inner(title,seller_id),profiles!offers_buyer_id_fkey(display_name)')
-      .eq('projects.seller_id', context.user.id).order('created_at', { ascending: false }),
+    supabase.from('offers').select('id,project_id,buyer_id,price_amount,currency,message,status,created_at,updated_at,projects!inner(title,seller_id),profiles!offers_buyer_id_fkey(display_name)')
+      .eq('projects.seller_id', context.user.id).order('updated_at', { ascending: false }),
   ]);
   const error = projectResult.error || offerResult.error;
   if (error) {

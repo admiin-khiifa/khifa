@@ -41,7 +41,7 @@ function renderOffers() {
     return;
   }
   const labels = { pending: 'بانتظار الرد', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'مسحوب' };
-  offersPanel.innerHTML = offers.map((offer) => `<article class="item"><div><h3>${escapeHtml(offer.projects?.title || 'إعلان لم يعد منشوراً')}</h3><p>عرضك: ${formatMoney(offer.price_amount, offer.currency)}<br>${escapeHtml(offer.message || 'بدون رسالة')}</p><span class="status">${labels[offer.status] || 'قيد المتابعة'}</span>${offer.status === 'accepted' ? `<div class="actions"><a class="btn primary" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع البائع</a></div>` : ''}</div><strong class="price">${new Date(offer.created_at).toLocaleDateString('ar-DZ')}</strong></article>`).join('');
+  offersPanel.innerHTML = offers.map((offer) => `<article class="item"><div><h3>${escapeHtml(offer.projects?.title || 'إعلان لم يعد منشوراً')}</h3><p>عرضك: ${formatMoney(offer.price_amount, offer.currency)}<br>${escapeHtml(offer.message || 'بدون رسالة')}</p><span class="status">${labels[offer.status] || 'قيد المتابعة'}</span>${offer.status === 'accepted' ? `<div class="actions"><a class="btn primary" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع البائع</a></div>` : ''}</div><strong class="price">${new Date(offer.updated_at || offer.created_at).toLocaleDateString('ar-DZ')}<small>آخر تحديث</small></strong></article>`).join('');
 }
 
 async function removeFavorite(id) {
@@ -63,8 +63,8 @@ async function load() {
       .select('id,project_id,created_at,projects(id,title,project_type,description,price_amount,currency,project_images(storage_path))')
       .eq('buyer_id', context.user.id).order('created_at', { ascending: false }),
     supabase.from('offers')
-      .select('id,project_id,price_amount,currency,message,status,created_at,projects(title)')
-      .eq('buyer_id', context.user.id).order('created_at', { ascending: false }),
+      .select('id,project_id,price_amount,currency,message,status,created_at,updated_at,projects(title)')
+      .eq('buyer_id', context.user.id).order('updated_at', { ascending: false }),
   ]);
   const error = favoriteResult.error || offerResult.error;
   if (error) {

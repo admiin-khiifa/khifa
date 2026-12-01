@@ -135,16 +135,14 @@ async function submitOffer(event, project) {
   button.disabled = true;
   statusMessage('جارٍ إرسال العرض…');
   try {
-    const { error } = await supabase.from('offers').insert({
-      project_id: project.id,
-      buyer_id: context.user.id,
-      price_amount: price,
-      currency: project.currency || 'DZD',
-      message: document.getElementById('offerMessage').value.trim() || null,
+    const { error } = await supabase.rpc('khifa_submit_offer', {
+      p_project_id: project.id,
+      p_price_amount: price,
+      p_message: document.getElementById('offerMessage').value.trim() || null,
     });
     if (error) throw error;
     form.reset();
-    statusMessage('تم إرسال العرض إلى البائع. يمكنك متابعة حالته من لوحة المشتري.');
+    statusMessage('تم إرسال العرض إلى البائع. تم تحديث عرضك المعلّق إن وجد. يمكنك متابعة حالته من لوحة المشتري.');
   } catch (error) {
     console.error('Offer submission failed', error);
     const message = error?.code === '42501'
