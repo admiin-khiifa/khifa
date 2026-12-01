@@ -1,10 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="khifa-home">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>خِفّة | Khifa - سوق المشاريع الرقمية</title>
+<title>خِفّة | سوق المشاريع الرقمية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -290,19 +290,101 @@ body>header .nav-type>button:hover{border-color:#7dd3fc;color:#7dd3fc}
 @media(max-width:600px){.hero{min-height:390px;padding:50px 8px 100px}.hero h1{font-size:34px}.hero p{font-size:14px;max-width:300px}.hero .explore-cta{left:5%;bottom:22px;padding:11px 15px;font-size:13px}.nav{height:66px;grid-template-columns:minmax(0,1fr) auto;gap:7px}.logo{font-size:21px}.navlinks{display:none}.nav-auth{grid-column:2;gap:7px}.nav-icon{width:38px;height:38px}.nav-type>button{padding:8px 9px;font-size:12px}.nav-auth>.btn{display:none}.nav-avatar{width:34px;height:34px}.search-panel{left:auto;right:0}.section-categories{margin-bottom:16px}.category-heading h3{font-size:18px}.market-card{flex-basis:77vw}.category-row.expanded{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.step{min-height:0}.provider-card{flex-basis:84vw}.trust{padding:48px 14px}}
 @media(prefers-reduced-motion:reduce){.step .step-icon,.step,.hero .explore-cta{animation:none;transition:none}}
 </style>
+<style id="khifa-cutout-bento-redesign">
+html.khifa-home{scroll-behavior:smooth}
+body.khifa-home{--primary:#0B0F19;--accent:#2563EB;--background:#FFFFFF;--muted:#525B70;--border:#F3F5F9;--khifa-surface:#F3F5F9;--khifa-hover:#EAEDF4;background:#FFFFFF!important;color:#0B0F19!important;font-family:"Cairo","IBM Plex Sans Arabic",Tahoma,sans-serif!important}
+body.khifa-home>header{position:sticky!important;top:0!important;z-index:100!important;margin-bottom:-94px!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.khifa-home .hero-navbar{width:min(96%,1400px);min-height:94px;margin-inline:auto;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;direction:rtl}
+body.khifa-home .hero-cutout-tab{position:relative;z-index:20;display:flex;align-items:center;gap:clamp(12px,1.6vw,23px);max-width:calc(100% - 190px);padding:13px 23px 15px;background:#FFFFFF;border-bottom-left-radius:28px;box-shadow:0 10px 30px rgba(11,15,25,.07)}
+body.khifa-home .hero-cutout-tab::before{content:"";position:absolute;top:0;left:-28px;width:28px;height:28px;background:transparent;border-top-right-radius:28px;box-shadow:10px -10px 0 10px #FFFFFF;pointer-events:none}
+body.khifa-home .hero-cutout-tab::after{content:"";position:absolute;right:0;bottom:-28px;width:28px;height:28px;background:transparent;border-top-right-radius:28px;box-shadow:10px -10px 0 10px #FFFFFF;pointer-events:none}
+body.khifa-home .hero-cutout-tab .logo{display:flex;align-items:center;flex:none;color:#0B0F19!important;font-size:25px;font-weight:900!important;letter-spacing:-1px;text-decoration:none}
+body.khifa-home .hero-cutout-tab .logo span{color:#0B0F19!important}.hero-cutout-tab .logo b{color:#2563EB;font-size:30px;line-height:.8}
+body.khifa-home .hero-cutout-tab .navlinks{display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.35vw,20px);grid-column:auto;justify-self:auto;flex:none;color:#0B0F19;font-size:13px;font-weight:700;white-space:nowrap}
+body.khifa-home .hero-cutout-tab .navlinks a{color:#0B0F19!important;transition:color .2s}.hero-cutout-tab .navlinks a:hover{color:#2563EB!important}
+body.khifa-home .hero-cutout-tab .navlinks [data-buyer-nav]{visibility:hidden}
+html.khifa-auth-ready body.khifa-home .hero-cutout-tab .navlinks [data-buyer-nav]{visibility:visible}
+body.khifa-home .type-menu{position:relative;flex:none}.hero-cutout-tab .nav-type>button{display:flex;align-items:center;gap:5px;padding:8px 10px;border:0;border-radius:10px;background:#F3F5F9;color:#0B0F19;font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+body.khifa-home .nav-type>button:hover,body.khifa-home .nav-type>button[aria-expanded="true"]{background:#EAEDF4;color:#2563EB}
+body.khifa-home .nav-type>button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body.khifa-home .category-menu{position:absolute;top:calc(100% + 12px);right:0;min-width:220px;display:grid;gap:3px;padding:8px;background:#FFFFFF;border:1px solid #F3F5F9;border-radius:16px;box-shadow:0 18px 45px rgba(11,15,25,.14);z-index:120}
+body.khifa-home .category-menu[hidden]{display:none}.category-menu a{padding:10px 12px;border-radius:10px;color:#0B0F19;font-size:13px;font-weight:700}.category-menu a:hover{background:#F3F5F9;color:#2563EB}
+body.khifa-home .nav-search{position:relative;display:flex;align-items:center;flex:none}.hero-cutout-tab .nav-icon{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:#0B0F19;cursor:pointer;transition:background .2s,color .2s}.hero-cutout-tab .nav-icon:hover,.hero-cutout-tab .nav-icon[aria-expanded="true"]{background:#F3F5F9;color:#2563EB}.hero-cutout-tab .nav-icon svg{width:22px;height:22px}
+body.khifa-home .hero-cutout-tab .search-panel{position:absolute;top:calc(100% + 13px);left:0;width:min(330px,82vw);display:flex;gap:7px;padding:8px;background:#FFFFFF;border:1px solid #F3F5F9;border-radius:14px;box-shadow:0 18px 45px rgba(11,15,25,.14);z-index:120}.hero-cutout-tab .search-panel[hidden]{display:none}.hero-cutout-tab .search-panel input{min-width:0;flex:1;padding:9px 11px;border:0;outline:0;background:#F3F5F9;border-radius:9px;color:#0B0F19}.hero-cutout-tab .search-panel button[type=submit]{border:0;border-radius:9px;padding:8px 12px;background:#2563EB;color:#FFFFFF;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+body.khifa-home .hero-account-slot{display:flex;align-items:center;gap:8px;margin-top:12px;padding:5px 6px 5px 14px;border:1px solid #F3F5F9;border-radius:999px;background:#FFFFFF;box-shadow:0 8px 24px rgba(11,15,25,.08);position:relative}
+body.khifa-home .hero-account-slot .btn.dark{display:inline-flex;align-items:center;gap:10px;padding:4px 4px 4px 10px;border:0;border-radius:999px;background:transparent;color:#0B0F19;font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer}
+body.khifa-home .hero-account-slot .btn.dark:hover{background:#F3F5F9;color:#2563EB}
+body.khifa-home .hero-account-slot .btn.dark svg{width:32px;height:32px;padding:8px;border-radius:50%;background:#F3F5F9;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:background .2s,color .2s}
+body.khifa-home .hero-account-slot .btn.dark:hover svg{background:#2563EB;color:#FFFFFF}
+body.khifa-home .hero-account-slot .nav-avatar{width:36px;height:36px;border:2px solid #2563EB;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#F3F5F9;color:#0B0F19;font-weight:800}
+body.khifa-home .hero-account-slot .nav-avatar[hidden]{display:none}.hero-account-slot .nav-avatar img{width:100%;height:100%;object-fit:cover}
+body.khifa-home .hero{width:min(96%,1400px);min-height:620px;margin:0 auto;position:relative;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border:0!important;border-radius:30px!important;background:#F3F5F9!important;color:#0B0F19!important;text-align:center!important;padding:112px 0 24px!important;isolation:isolate}
+body.khifa-home .hero-interactive-layer{position:absolute;inset:0;overflow:hidden;border-radius:30px;pointer-events:none;z-index:0}
+body.khifa-home #heroNodeCanvas{width:100%;height:100%;display:block;opacity:.82}
+body.khifa-home .hero-bg-bento{position:absolute;z-index:1;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:15px;clip-path:polygon(0 0,100% 0,100% 100%,22px 100%,0 calc(100% - 22px));border:1px solid rgba(37,99,235,.24);background:rgba(255,255,255,.88);box-shadow:0 16px 36px rgba(11,15,25,.09);backdrop-filter:blur(8px);transform:translate3d(var(--parallax-x,0px),var(--parallax-y,0px),0) perspective(850px) rotateX(var(--parallax-rx,0deg)) rotateY(var(--parallax-ry,0deg));transform-style:preserve-3d;will-change:transform;animation:khifa-bento-float 5.8s ease-in-out infinite}
+body.khifa-home .hero-bg-bento-accent{position:absolute;bottom:0;left:0;width:24px;height:24px;background:linear-gradient(45deg,transparent 45%,#2563EB 47%,#2563EB 54%,transparent 56%)}
+body.khifa-home .hero-bg-bento--chart{top:22%;right:5%;width:178px;height:132px;animation-delay:-1.2s}.hero-card-top{display:flex;align-items:center;justify-content:space-between}.hero-card-top span{width:52px;height:7px;border-radius:9px;background:#0B0F19}.hero-card-top i,.hero-code-dots i{width:8px;height:8px;border-radius:50%;background:#2563EB}.hero-chart-bars{height:66px;display:flex;align-items:end;gap:8px}.hero-chart-bars b{flex:1;height:35%;border-radius:5px 5px 0 0;background:#0B0F19}.hero-chart-bars b:nth-child(2){height:68%;background:#2563EB}.hero-chart-bars b:nth-child(3){height:48%;background:#0B0F19}.hero-chart-bars b:nth-child(4){height:94%;background:#2563EB}.hero-chart-bars b:nth-child(5){height:62%;background:#0B0F19}
+body.khifa-home .hero-bg-bento--code{top:23%;left:5%;width:190px;height:132px;background:#0B0F19;border-color:rgba(37,99,235,.48);animation-delay:-2.4s}.hero-code-dots{display:flex;gap:6px}.hero-code-dots i:nth-child(2){background:#FFFFFF}.hero-code-dots i:nth-child(3){background:#F3F5F9}.hero-code-lines{display:grid;gap:10px;padding:8px 0}.hero-code-lines b{height:6px;width:72%;border-radius:9px;background:#FFFFFF}.hero-code-lines b:nth-child(2){width:55%;margin-right:18%;background:#2563EB}.hero-code-lines b:nth-child(3){width:83%;margin-right:8%;background:#F3F5F9}.hero-code-lines b:nth-child(4){width:45%;margin-right:27%;background:#2563EB}
+body.khifa-home .hero-bg-bento--layers{top:52%;right:7%;width:134px;height:142px;align-items:center;justify-content:center;animation-delay:-3.6s}.hero-bg-bento--layers svg{width:110px;height:104px}
+body.khifa-home .hero-bg-bento--ui{top:52%;left:7%;width:150px;height:142px;animation-delay:-.8s}.hero-ui-grid{width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}.hero-ui-grid b{border-radius:9px;background:#0B0F19}.hero-ui-grid b:nth-child(2){background:#2563EB}.hero-ui-grid b:nth-child(3){background:#2563EB}.hero-ui-grid b:nth-child(4){background:#FFFFFF;border:1px solid #0B0F19}
+body.khifa-home .hero-bg-bento--asset{right:14%;bottom:8%;width:196px;height:86px;flex-direction:row;align-items:center;gap:12px;padding:12px;animation-delay:-2s}.hero-asset-icon{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:14px;background:#0B0F19}.hero-asset-icon i{width:19px;height:19px;border-radius:5px;background:#2563EB;transform:rotate(12deg)}.hero-asset-copy{flex:1;display:grid;gap:9px}.hero-asset-copy b{height:7px;border-radius:8px;background:#0B0F19}.hero-asset-copy b:last-child{width:62%;background:#2563EB}
+@keyframes khifa-bento-float{0%,100%{translate:0 0}50%{translate:0 -7px}}
+body.khifa-home .hero-content{position:relative;z-index:5;width:min(720px,88%);margin:auto;padding:34px 12px 48px;pointer-events:none}
+body.khifa-home .hero-content h1{font-size:clamp(39px,5.2vw,68px);font-weight:900;line-height:1.28;letter-spacing:-1.5px;color:#0B0F19;margin:0}
+body.khifa-home .hero-content h1 span{display:block;color:#0B0F19}.hero-content h1 span:last-child{margin-top:3px;color:#2563EB}
+body.khifa-home .hero-content p{max-width:610px;margin:20px auto 0;color:#525B70;font-size:clamp(15px,1.45vw,18px);font-weight:600;line-height:1.9}
+body.khifa-home .explore-cta{position:absolute;z-index:6;left:clamp(18px,4%,54px);bottom:28px;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border:1px solid #0B0F19;border-radius:999px;background:#0B0F19;color:#FFFFFF;font-size:14px;font-weight:800;box-shadow:0 10px 24px rgba(11,15,25,.12);transition:background .2s,border-color .2s,transform .2s}
+body.khifa-home .explore-cta:hover{transform:translateY(-3px);background:#2563EB;border-color:#2563EB}.explore-cta svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.khifa-home .khifa-marketplace{width:100%;max-width:none;margin:0;padding:28px 0 72px;background:#FFFFFF}
+body.khifa-home .khifa-marketplace>.container{width:min(94%,1320px)!important;margin-inline:auto}
+body.khifa-home .section{padding:22px 0 46px}.marketplace-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:0 0 20px}.section-kicker{display:block;margin-bottom:6px;color:#2563EB;font-size:12px;font-weight:900;letter-spacing:.02em}.marketplace-heading h2,.project-list-heading h2{color:#0B0F19;font-size:clamp(24px,3vw,34px);font-weight:900;line-height:1.35}.marketplace-heading .btn.primary{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:1px solid #2563EB;border-radius:999px;background:#2563EB;color:#FFFFFF;font-size:13px;font-weight:800;white-space:nowrap;transition:background .2s,border-color .2s}.marketplace-heading .btn.primary:hover{background:#1D4ED8;border-color:#1D4ED8}
+body.khifa-home .category-pills{display:flex;align-items:center;gap:9px;max-width:100%;overflow-x:auto;padding:2px 1px 13px;margin-bottom:18px;scrollbar-width:thin;scrollbar-color:#2563EB #F3F5F9;overscroll-behavior-x:contain}
+body.khifa-home .category-pill{flex:none;padding:9px 15px;border:1px solid transparent;border-radius:999px;background:#F3F5F9;color:#0B0F19;font-size:12px;font-weight:800;white-space:nowrap;transition:background .2s,color .2s,transform .2s}.category-pill:hover,.category-pill:focus-visible{background:#2563EB;color:#FFFFFF;transform:translateY(-2px);outline:none}
+body.khifa-home .bento-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:4px 0 52px}
+body.khifa-home .bento-card{position:relative;min-width:0;min-height:310px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;padding:28px 22px 32px;border:1px solid transparent;border-radius:30px;background:#F3F5F9;color:#0B0F19;text-align:center;transition:transform .25s cubic-bezier(.22,1,.36,1),background-color .25s,border-color .25s;isolation:isolate}
+body.khifa-home .bento-card:hover{transform:translateY(-5px);background:#EAEDF4;border-color:rgba(37,99,235,.24)}
+body.khifa-home .bento-card-heading{width:100%}body.khifa-home .bento-card h3{margin:0;color:#0B0F19;font-size:clamp(19px,2vw,25px);font-weight:900;line-height:1.5;transition:color .2s}.bento-card h3 a{color:inherit;text-decoration:none}.bento-card:hover h3{color:#2563EB}
+body.khifa-home .bento-card .category-count{margin-top:4px;color:#525B70;font-size:12px;font-weight:700}
+body.khifa-home .category-illustration{width:156px;height:142px;display:grid;place-items:center;margin:auto;padding:8px;transition:transform .4s cubic-bezier(.22,1,.36,1)}.bento-card:hover .category-illustration{transform:translateY(-3px) scale(1.04)}.category-illustration svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 12px 10px rgba(11,15,25,.10))}
+body.khifa-home .card-cutout-corner{position:absolute;bottom:0;left:0;width:78px;height:78px;display:grid;place-items:center;z-index:2;background:#FFFFFF;border-top-right-radius:28px}
+body.khifa-home .card-cutout-corner::before{content:"";position:absolute;top:-24px;left:0;width:24px;height:24px;background:transparent;border-bottom-left-radius:24px;box-shadow:-8px 8px 0 8px #FFFFFF;pointer-events:none}
+body.khifa-home .card-cutout-corner::after{content:"";position:absolute;right:-24px;bottom:0;width:24px;height:24px;background:transparent;border-bottom-left-radius:24px;box-shadow:-8px 8px 0 8px #FFFFFF;pointer-events:none}
+body.khifa-home .card-cutout-link{position:relative;z-index:3;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#F3F5F9;color:#0B0F19;transition:background .2s,color .2s,transform .2s}.card-cutout-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.card-cutout-link:hover{background:#2563EB;color:#FFFFFF;transform:translate(-2px,-2px)}
+body.khifa-home .project-list-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;padding-top:4px}.project-list-heading h2{font-size:clamp(22px,2.5vw,30px)}
+body.khifa-home .category-section{margin:28px 0 38px;scroll-margin-top:116px}.category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.category-heading h3{color:#0B0F19;font-size:21px;font-weight:900}
+body.khifa-home .view-more{padding:8px 13px;border:1px solid #2563EB;border-radius:999px;background:#FFFFFF;color:#2563EB;font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:background .2s,color .2s}.view-more:hover:not(:disabled){background:#2563EB;color:#FFFFFF}.view-more:disabled{opacity:.45;cursor:not-allowed}
+body.khifa-home .category-row{display:flex;gap:15px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:3px 2px 14px;touch-action:pan-x;-webkit-overflow-scrolling:touch}.category-row.expanded{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));overflow:visible;scroll-snap-type:none}.category-empty{flex:1;min-width:240px;padding:22px 16px;border:1px dashed #F3F5F9;border-radius:18px;background:#F3F5F9;color:#525B70;text-align:center;font-size:13px}
+body.khifa-home .market-card{flex:0 0 clamp(220px,27vw,290px);min-width:0;scroll-snap-align:start;overflow:hidden;border:1px solid #F3F5F9;border-radius:20px;background:#FFFFFF;color:#0B0F19;box-shadow:0 8px 24px rgba(11,15,25,.06);transition:transform .22s,border-color .22s,box-shadow .22s;direction:rtl}.market-card:hover{transform:translateY(-4px);border-color:#2563EB;box-shadow:0 14px 28px rgba(11,15,25,.10)}.market-card .cover{height:170px;background:#F3F5F9}.market-card .cover img{width:100%;height:100%;display:block;object-fit:cover}.market-card .card-body{padding:14px 16px 17px}.market-card h4{min-height:48px;margin:0 0 8px;color:#0B0F19;font-size:16px;font-weight:800;line-height:1.6}.market-card .price{color:#1D4ED8;font-size:18px;font-weight:900}
+body.khifa-home .project-placeholder{height:100%;display:grid;place-items:center;background:#F3F5F9;color:#2563EB}.project-placeholder svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.khifa-home .provider-card{flex:0 0 clamp(230px,27vw,290px);min-height:112px;display:flex;align-items:center;gap:12px;padding:15px;scroll-snap-align:start;border:1px solid #F3F5F9;border-radius:20px;background:#F3F5F9;box-shadow:0 8px 24px rgba(11,15,25,.05)}.provider-avatar{width:48px;height:48px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:#FFFFFF;color:#2563EB;font-weight:900}.provider-avatar img{width:100%;height:100%;object-fit:cover}.provider-info{min-width:0;flex:1}.provider-info strong{display:block;color:#0B0F19;font-size:14px;font-weight:900}.provider-info p{margin-top:3px;color:#525B70;font-size:12px;line-height:1.55;overflow-wrap:anywhere}.provider-card button{flex:none;padding:9px 11px;border:0;border-radius:999px;background:#2563EB;color:#FFFFFF;font:inherit;font-size:12px;font-weight:800;cursor:pointer}.provider-card button:hover{background:#1D4ED8}
+body.khifa-home .empty{display:none;padding:28px 18px;border:1px dashed #F3F5F9;border-radius:18px;background:#F3F5F9;color:#525B70;text-align:center}.khifa-page-status{color:#525B70;text-align:center;padding:26px}
+body.khifa-home .trust{border-top:1px solid #F3F5F9;background:#FFFFFF;color:#0B0F19;padding:64px 20px;text-align:center}.trust h2{font-weight:900}.trust>p{color:#525B70}.steps{max-width:1140px;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.step{background:#F3F5F9;border:1px solid #F3F5F9;border-radius:24px;color:#0B0F19;box-shadow:0 10px 28px rgba(11,15,25,.06)}.step b{background:#FFFFFF;color:#2563EB}.step p{color:#525B70}.step .step-icon{color:#2563EB}.step::after{background:rgba(37,99,235,.08)}
+body.khifa-home footer{background:#FFFFFF;color:#525B70;border-top:1px solid #F3F5F9}body.khifa-home footer .logo{color:#0B0F19!important}body.khifa-home footer .logo span{color:#0B0F19!important}body.khifa-home footer .logo b{color:#2563EB!important}
+body.khifa-home .service-request-backdrop,body.khifa-home .khifa-how-backdrop{background:rgba(11,15,25,.58)}body.khifa-home .service-request-dialog,body.khifa-home .khifa-how-dialog{background:#FFFFFF;color:#0B0F19;border:1px solid #F3F5F9}body.khifa-home .service-request-dialog h2,body.khifa-home .khifa-how-dialog h2,body.khifa-home .khifa-how-card h3{color:#0B0F19}body.khifa-home .service-request-dialog p,body.khifa-home .khifa-how-lead,body.khifa-home .khifa-how-card p{color:#525B70}.service-request-dialog textarea{border-color:#F3F5F9;background:#FFFFFF;color:#0B0F19}.service-request-submit{background:#2563EB!important;color:#FFFFFF}.service-request-submit:hover{background:#1D4ED8}.service-request-cancel{background:#F3F5F9!important;color:#0B0F19!important}.khifa-how-card{background:#F3F5F9;border-color:#F3F5F9}.khifa-how-card .num{background:#FFFFFF;color:#2563EB}.khifa-how-note{background:#F3F5F9;color:#525B70}.khifa-how-close{background:#F3F5F9;color:#0B0F19}
+body.khifa-home .khifa-menu-btn{border-color:#F3F5F9;background:#FFFFFF;color:#0B0F19;box-shadow:0 4px 16px rgba(11,15,25,.08)}body.khifa-home .khifa-drawer{background:#0B0F19}body.khifa-home .khifa-drawer .khifa-brand span{color:#FFFFFF!important}body.khifa-home .khifa-brand b{color:#2563EB}body.khifa-home .khifa-auth .khifa-brand span{color:#0B0F19!important}body.khifa-home .khifa-drawer nav a:hover,body.khifa-home .khifa-drawer nav a[aria-current=page]{background:#2563EB}body.khifa-home .khifa-auth-submit,body.khifa-home .khifa-drawer .khifa-register{background:#2563EB!important}body.khifa-home .khifa-guest-strip{background:#0B0F19}body.khifa-home .khifa-guest-strip button{background:#2563EB;color:#FFFFFF}
+body.khifa-home .khifa-auth{background:#FFFFFF;color:#0B0F19}body.khifa-home .khifa-auth h2{color:#0B0F19}body.khifa-home .khifa-auth p,body.khifa-home .khifa-role small{color:#525B70}body.khifa-home .khifa-role{border-color:#F3F5F9;background:#F3F5F9;color:#0B0F19}body.khifa-home .khifa-role:hover{border-color:#2563EB;background:#EAEDF4}body.khifa-home .khifa-role-icon{height:48px;display:grid;place-items:center}body.khifa-home .khifa-role-icon svg{width:44px;height:44px;fill:none;stroke:#2563EB;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}body.khifa-home .khifa-auth-close{background:#F3F5F9;color:#0B0F19}body.khifa-home .khifa-auth-fields input{border-color:#F3F5F9;background:#FFFFFF;color:#0B0F19}body.khifa-home .khifa-auth-secondary{border-color:#F3F5F9;background:#F3F5F9;color:#0B0F19}
+@media(max-width:1100px){body.khifa-home .hero-cutout-tab{gap:13px;padding-inline:18px}body.khifa-home .hero-cutout-tab .navlinks{display:none!important}.hero-bg-bento--chart,.hero-bg-bento--code{width:160px}.hero-content{width:min(700px,84%)}}
+@media(max-width:850px){body.khifa-home .bento-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-bg-bento--layers,.hero-bg-bento--ui{display:none!important}.hero-bg-bento--chart{top:24%;right:3%}.hero-bg-bento--code{top:24%;left:3%}.hero-bg-bento--asset{right:6%}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){body.khifa-home>header{margin-bottom:-82px!important}body.khifa-home .hero-navbar{width:96%;min-height:82px;gap:7px}body.khifa-home .hero-cutout-tab{max-width:calc(100% - 55px);gap:8px;padding:11px 12px 13px;border-bottom-left-radius:22px}body.khifa-home .hero-cutout-tab::before{left:-22px;width:22px;height:22px;border-top-right-radius:22px;box-shadow:8px -8px 0 8px #FFFFFF}body.khifa-home .hero-cutout-tab::after{bottom:-22px;width:22px;height:22px;border-top-right-radius:22px;box-shadow:8px -8px 0 8px #FFFFFF}body.khifa-home .hero-cutout-tab .logo{font-size:20px}body.khifa-home .hero-cutout-tab .logo b{font-size:25px}body.khifa-home .nav-type>button{padding:7px 8px;font-size:11px}body.khifa-home .hero-cutout-tab .nav-icon{width:32px;height:32px}body.khifa-home .hero-cutout-tab .nav-icon svg{width:20px;height:20px}body.khifa-home .hero-account-slot{margin-top:9px;padding:4px}.hero-account-slot .btn.dark>span:first-child{display:none}.hero-account-slot .btn.dark{padding:4px!important}.hero-account-slot .btn.dark svg{width:34px!important;height:34px!important}body.khifa-home .hero{width:96%;min-height:570px;padding:98px 0 22px!important;border-radius:24px!important}.hero-content{width:94%;padding:32px 8px 50px}.hero-content h1{font-size:clamp(34px,9vw,44px);line-height:1.38;letter-spacing:-.8px}.hero-content p{margin-top:15px;font-size:14px}.hero .explore-cta{left:16px;bottom:18px;padding:10px 15px;font-size:12px}.hero-bg-bento--chart,.hero-bg-bento--code,.hero-bg-bento--asset{display:none!important}body.khifa-home .khifa-marketplace{padding-top:17px}.marketplace-heading{align-items:flex-start}.marketplace-heading h2{font-size:23px}.marketplace-heading .btn.primary{padding:9px 12px;font-size:11px}.bento-grid{grid-template-columns:1fr!important;gap:13px;margin-bottom:38px}.bento-card{min-height:280px!important;border-radius:25px!important}.category-illustration{height:124px}.category-section{margin:24px 0 32px}.market-card{flex-basis:78vw}.provider-card{flex-basis:85vw}.steps{grid-template-columns:1fr}.trust{padding:46px 14px}.category-pills{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){body.khifa-home *,body.khifa-home *::before,body.khifa-home *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
-<body>
+<body class="khifa-home">
 
-<header>
- <div class="container nav">
-  <a class="logo" href="/"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
-  <nav class="navlinks" aria-label="التنقل العلوي">
-   <a href="/#projects">استكشف المشاريع</a>
-   <a href="/buyer-dashboard" data-buyer-nav>حساب المشتري</a>
-   <a href="/#trust">معلومات الصفقات</a>
-   <a href="/#trust">كيف تعمل المنصة؟</a>
-  </nav>
-  <div class="nav-auth">
+<header class="khifa-home-header">
+ <div class="hero-navbar">
+  <div class="hero-cutout-tab">
+   <a class="logo" href="/" aria-label="خِفّة، الصفحة الرئيسية"><span>خِفّة</span><b>_</b></a>
+   <nav class="navlinks" aria-label="التنقل العلوي">
+    <a href="/#projects">استكشف المشاريع</a>
+    <a href="/buyer-dashboard" data-buyer-nav>حساب المشتري</a>
+    <a href="/#trust">معلومات الصفقات</a>
+    <a href="/#trust">كيف تعمل المنصة؟</a>
+   </nav>
+   <div class="type-menu nav-type">
+    <button id="typeMenuToggle" type="button" aria-expanded="false">النوع<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></button>
+    <nav class="category-menu" id="typeMenu" aria-label="أنواع المشاريع" hidden></nav>
+   </div>
    <div class="nav-search">
     <button class="nav-icon" id="searchToggle" type="button" aria-label="فتح البحث" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.34-4.34"></path></g></svg></button>
     <form class="search-panel" id="navSearchPanel" hidden>
@@ -310,38 +392,54 @@ body>header .nav-type>button:hover{border-color:#7dd3fc;color:#7dd3fc}
      <button type="submit">بحث</button>
     </form>
    </div>
-   <div class="type-menu nav-type">
-    <button id="typeMenuToggle" type="button" aria-expanded="false">النوع</button>
-    <nav class="category-menu" id="typeMenu" aria-label="أنواع المشاريع" hidden></nav>
-   </div>
+  </div>
+  <div class="nav-auth hero-account-slot">
    <a class="nav-avatar" id="navAvatar" href="/profile" aria-label="ملفي الشخصي" title="ملفي الشخصي" hidden></a>
-   <button class="btn dark" type="button" onclick="openKhifaAuth()">
-    إنشاء حساب / دخول
-   </button>
+   <button class="btn dark" type="button" onclick="openKhifaAuth()"><span>إنشاء حساب / دخول</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
   </div>
  </div>
 </header>
 
-<section class="hero">
- <div class="container">
-  <h1><span class="hero-title-line">مشروعك الرقمي القادم</span><span class="hero-title-line">يبدأ من <strong class="hero-title-brand">خِفّة</strong></span></h1>
+<section class="hero" id="heroInteractiveContainer" aria-labelledby="heroTitle">
+ <div class="hero-interactive-layer" aria-hidden="true">
+  <canvas id="heroNodeCanvas"></canvas>
+  <div class="hero-bg-bento hero-bg-bento--chart" data-parallax-depth="18">
+   <div class="hero-card-top"><span></span><i></i></div><div class="hero-chart-bars"><b></b><b></b><b></b><b></b><b></b></div><div class="hero-bg-bento-accent"></div>
+  </div>
+  <div class="hero-bg-bento hero-bg-bento--code" data-parallax-depth="-22">
+   <div class="hero-code-dots"><i></i><i></i><i></i></div><div class="hero-code-lines"><b></b><b></b><b></b><b></b></div><div class="hero-bg-bento-accent"></div>
+  </div>
+  <div class="hero-bg-bento hero-bg-bento--layers" data-parallax-depth="26">
+   <svg viewBox="0 0 120 110" role="presentation"><path d="M60 82 106 58 60 34 14 58 60 82Z" fill="#0B0F19"/><path d="M60 65 106 41 60 17 14 41 60 65Z" fill="#2563EB"/><path d="M60 48 106 24 60 0 14 24 60 48Z" fill="#FFFFFF" stroke="#0B0F19" stroke-width="2.5"/></svg><div class="hero-bg-bento-accent"></div>
+  </div>
+  <div class="hero-bg-bento hero-bg-bento--ui" data-parallax-depth="-24">
+   <div class="hero-ui-grid"><b></b><b></b><b></b><b></b></div><div class="hero-bg-bento-accent"></div>
+  </div>
+  <div class="hero-bg-bento hero-bg-bento--asset" data-parallax-depth="15">
+   <div class="hero-asset-icon"><i></i></div><div class="hero-asset-copy"><b></b><b></b></div><div class="hero-bg-bento-accent"></div>
+  </div>
+ </div>
+ <div class="hero-content">
+  <h1 id="heroTitle"><span>مشروعك الرقمي القادم</span><span>يبدأ من خِفّة</span></h1>
   <p>اكتشف المشاريع الرقمية، اشترِ بأمان، وبع مشروعك بثقة.</p>
  </div>
- <a class="explore-cta" href="#projects">استكشف المشاريع <span aria-hidden="true">←</span></a>
+ <a class="explore-cta" href="#projects"><span>استكشف المشاريع</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></svg></a>
 </section>
 
-<main class="container">
-<section class="section" id="projects">
- <div class="section-head">
-  <h2>أحدث المشاريع المعروضة</h2>
-  <a href="/add-project" class="btn primary" id="sellerShowcaseCta">
-  + اعرض مشروعك
-</a>
+<main class="khifa-marketplace" id="projects">
+ <div class="container">
+  <section class="section" aria-labelledby="categoryShowcaseTitle">
+   <div class="marketplace-heading">
+    <div><span class="section-kicker">سوق المشاريع الرقمية</span><h2 id="categoryShowcaseTitle">تصفّح حسب التصنيف</h2></div>
+    <a href="/add-project" class="btn primary" id="sellerShowcaseCta">＋ اعرض مشروعك</a>
+   </div>
+   <nav class="category-pills" id="categoryChips" aria-label="التنقل السريع بين التصنيفات"></nav>
+   <div id="bentoCardsGrid" class="bento-grid"></div>
+   <div class="project-list-heading"><h2>أحدث المشاريع المعروضة</h2></div>
+   <div id="categorySections"></div>
+   <div class="empty" id="empty">لا توجد مشاريع تطابق بحثك.</div>
+  </section>
  </div>
-
- <div id="categorySections"></div>
- <div class="empty" id="empty">لا توجد مشاريع تطابق بحثك.</div>
-</section>
 </main>
 
 <section class="trust" id="trust">
@@ -353,9 +451,9 @@ body>header .nav-type>button:hover{border-color:#7dd3fc;color:#7dd3fc}
 </section>
 
 <footer>
- <div class="logo">خِفّة <span>Khifa.</span></div>
+ <div class="logo"><span>خِفّة</span><b>_</b></div>
  <p>بيع وشراء المشاريع الرقمية بثقة وأمان.</p>
- <p>© 2026 Khifa - جميع الحقوق محفوظة</p>
+ <p>© 2026 خِفّة - جميع الحقوق محفوظة</p>
 </footer>
 
 <nav class="mobile-nav">

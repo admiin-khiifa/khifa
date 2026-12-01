@@ -32,7 +32,7 @@ function authMarkup() {
     <button class="khifa-menu-btn" id="khifaMenuOpen" type="button" aria-label="فتح القائمة" aria-expanded="false">☰</button>
     <div class="khifa-overlay" id="khifaOverlay"></div>
     <aside class="khifa-drawer" id="khifaDrawer" aria-hidden="true" aria-label="قائمة خِفّة">
-      <div class="khifa-drawer-head"><div class="khifa-brand"><span>.Khifa</span> خِفّة</div><button class="khifa-close" id="khifaMenuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
+      <div class="khifa-drawer-head"><div class="khifa-brand"><span>خِفّة</span><b>_</b></div><button class="khifa-close" id="khifaMenuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
       <div class="khifa-user-state" id="khifaUserState"></div>
       <nav id="khifaDrawerLinks"></nav>
       <button id="khifaLogout" type="button" class="khifa-auth-secondary">تسجيل الخروج</button>
@@ -41,13 +41,13 @@ function authMarkup() {
     <div class="khifa-auth-backdrop" id="khifaAuthBackdrop">
       <section class="khifa-auth" role="dialog" aria-modal="true" aria-labelledby="khifaAuthTitle">
         <button class="khifa-auth-close" id="khifaAuthClose" type="button" aria-label="إغلاق">×</button>
-        <div class="khifa-brand" style="color:#0F172A;margin-bottom:16px"><span>.Khifa</span> خِفّة</div>
+        <div class="khifa-brand" style="color:#0B0F19;margin-bottom:16px"><span>خِفّة</span><b>_</b></div>
         <div id="khifaAuthChoose" data-auth-view="choose">
           <h2 id="khifaAuthTitle">كيف ترغب في استخدام منصة خِفّة؟</h2>
           <p>اختر حساب مشتري أو بائع، أو تابع التصفح كضيف.</p>
           <div class="khifa-role-grid">
-            <button class="khifa-role" type="button" data-register-role="buyer"><div style="font-size:30px;color:#10B981">🛒</div><strong>إنشاء حساب مشتري</strong><small>للبحث عن المشاريع وتقديم عروض الشراء</small></button>
-            <button class="khifa-role" type="button" data-register-role="seller"><div style="font-size:30px;color:#0EA5E9">💼</div><strong>إنشاء حساب بائع</strong><small>لعرض مشاريعك وإدارة عروض المشترين</small></button>
+            <button class="khifa-role" type="button" data-register-role="buyer"><div class="khifa-role-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="15" r="8"/><path d="M8 42c1-10 6-16 16-16s15 6 16 16"/><path d="M35 7v9m-4-4h8"/></svg></div><strong>إنشاء حساب مشتري</strong><small>للبحث عن المشاريع وتقديم عروض الشراء</small></button>
+            <button class="khifa-role" type="button" data-register-role="seller"><div class="khifa-role-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="14" width="36" height="27" rx="5"/><path d="M17 14V9h14v5m-25 11h36m-23 0v5h10v-5"/></svg></div><strong>إنشاء حساب بائع</strong><small>لعرض مشاريعك وإدارة عروض المشترين</small></button>
           </div>
           <button class="khifa-auth-secondary" id="khifaContinueGuest" type="button">التصفح كضيف ←</button>
           <p class="khifa-auth-links"><span>لديك حساب بالفعل؟</span><button id="khifaShowLogin" type="button">تسجيل الدخول</button></p>
