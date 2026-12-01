@@ -36,7 +36,7 @@ function renderProject(project) {
         <div class="metric"><strong>${project.monthly_profit == null ? 'غير محدد' : formatMoney(project.monthly_profit, project.currency)}</strong><small>الربح الشهري</small></div>
         <div class="metric"><strong>${project.project_age ? escapeHtml(project.project_age) : 'غير محدد'}</strong><small>عمر المشروع</small></div>
       </div>
-      <div class="card-footer"><span class="price">${formatMoney(project.price_amount, project.currency)}</span><a class="btn dark" href="project.html?id=${encodeURIComponent(project.id)}">التفاصيل</a></div>
+      <div class="card-footer"><span class="price">${formatMoney(project.price_amount, project.currency)}</span><a class="btn dark" href="/project?id=${encodeURIComponent(project.id)}">التفاصيل</a></div>
       <button class="chip favorite-toggle${saved ? ' saved' : ''}" type="button" data-favorite-id="${escapeHtml(project.id)}">${saved ? '♥ في المفضلة' : '♡ أضف للمفضلة'}</button>
     </div>
   </article>`;

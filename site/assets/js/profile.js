@@ -7,7 +7,7 @@ const context = await mountSharedUI();
 if (!context?.profile) {
   document.querySelector('main')?.setAttribute('hidden', '');
   alert('الملف الشخصي متاح بعد تسجيل الدخول.');
-  location.replace('index.html');
+  location.replace('/');
   return;
 }
 
@@ -33,8 +33,8 @@ nameInput.addEventListener('input', renderIdentity);
 emailInput.addEventListener('input', renderIdentity);
 
 $('quickLinks').innerHTML = role === 'seller'
-  ? '<a href="seller-dashboard.html">لوحة البائع</a><a href="add-project.html">إضافة مشروع</a>'
-  : '<a href="buyer-dashboard.html">لوحة المشتري ومفضلتي</a><a href="index.html#projects">استكشاف المشاريع</a>';
+  ? '<a href="/seller-dashboard">لوحة البائع</a><a href="/add-project">إضافة مشروع</a>'
+  : '<a href="/buyer-dashboard">لوحة المشتري ومفضلتي</a><a href="/#projects">استكشاف المشاريع</a>';
 
 renderIdentity();
 

@@ -186,6 +186,7 @@ function renderNavigation(context) {
   if (sellerCta) sellerCta.style.display = role === 'seller' ? '' : 'none';
 
   syncAuthTriggers(context);
+  document.documentElement.classList.add('khifa-auth-ready');
 }
 
 function closeDrawer() {

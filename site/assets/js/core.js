@@ -33,6 +33,7 @@ export const projectIcons = {
 export const APP_ROUTES = Object.freeze({
   home: '/',
   explore: '/#projects',
+  conversation: '/conversation',
   buyerDashboard: '/buyer-dashboard',
   sellerDashboard: '/seller-dashboard',
   addProject: '/add-project',
@@ -108,6 +109,9 @@ export function mapSupabaseError(error) {
     [/user already registered/i, 'هذا البريد مسجّل بالفعل. سجّل الدخول بدلاً من إنشاء حساب جديد.'],
     [/password should be at least/i, 'كلمة المرور أقصر من الحد المطلوب.'],
     [/row-level security|permission denied|not authorized/i, 'لا تملك صلاحية تنفيذ هذا الإجراء.'],
+    [/failed to fetch|networkerror|network request failed/i, 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مرة أخرى.'],
+    [/violates check constraint|check constraint/i, 'بعض البيانات المدخلة لا تطابق الشروط المطلوبة. راجع الحقول وحاول مرة أخرى.'],
+    [/foreign key constraint/i, 'تعذر العثور على المشروع أو الحساب المرتبط بالطلب. حدّث الصفحة وحاول مرة أخرى.'],
     [/duplicate key/i, 'هذا السجل موجود بالفعل.'],
     [/project not found/i, 'لم يتم العثور على المشروع.'],
   ];

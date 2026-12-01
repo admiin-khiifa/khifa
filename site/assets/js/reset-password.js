@@ -155,7 +155,7 @@ form.addEventListener('submit', async (event) => {
   showMessage('تم تغيير كلمة المرور بنجاح. سيتم تحويلك لتسجيل الدخول…', 'success');
   await supabase.auth.signOut();
   setTimeout(() => {
-    location.href = 'index.html';
+    location.href = '/';
   }, 1200);
 });
 

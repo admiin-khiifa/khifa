@@ -1,5 +1,5 @@
 import { mountSharedUI, openKhifaAuth } from './auth-ui.js';
-import { escapeHtml, formatMoney, projectIcons, projectTypeNames } from './core.js';
+import { escapeHtml, formatMoney, mapSupabaseError, projectIcons, projectTypeNames } from './core.js';
 import { PROJECT_IMAGES_BUCKET, supabase } from './supabase.js';
 
 const context = await mountSharedUI();
@@ -7,7 +7,7 @@ const layout = document.querySelector('main .layout');
 const id = new URLSearchParams(location.search).get('id');
 const safeEmpty = (title, body) => {
   document.querySelector('.sticky')?.style.setProperty('display', 'none', 'important');
-  layout.innerHTML = `<section class="card"><h1>${escapeHtml(title)}</h1><p class="description">${escapeHtml(body)}</p><a class="btn primary" href="index.html">العودة إلى المشاريع</a></section>`;
+  layout.innerHTML = `<section class="card"><h1>${escapeHtml(title)}</h1><p class="description">${escapeHtml(body)}</p><a class="btn primary" href="/#projects">العودة إلى المشاريع</a></section>`;
 };
 
 if (!id) {
@@ -123,6 +123,7 @@ async function toggleFavorite(project) {
 
 async function submitOffer(event, project) {
   event.preventDefault();
+  const form = event.currentTarget;
   const status = document.getElementById('offerStatus');
   if (!context) return openKhifaAuth('choose');
   if (context.suspended) return statusMessage('الحساب موقوف مؤقتاً ولا يمكنه تقديم عروض.', true);
@@ -130,20 +131,29 @@ async function submitOffer(event, project) {
   if (project.seller_id === context.user.id) return statusMessage('لا يمكنك تقديم عرض على مشروعك.', true);
   const price = Number(document.getElementById('offerPrice').value);
   if (!Number.isFinite(price) || price <= 0) return statusMessage('أدخل سعراً صحيحاً.', true);
-  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const button = form.querySelector('button[type="submit"]');
   button.disabled = true;
   statusMessage('جارٍ إرسال العرض…');
-  const { error } = await supabase.from('offers').insert({
-    project_id: project.id,
-    buyer_id: context.user.id,
-    price_amount: price,
-    currency: project.currency || 'DZD',
-    message: document.getElementById('offerMessage').value.trim() || null,
-  });
-  button.disabled = false;
-  if (error) return statusMessage(error.code === '42501' ? 'يمكن تقديم العروض على الإعلانات المنشورة فقط.' : 'تعذر إرسال العرض. حاول مرة أخرى.', true);
-  event.currentTarget.reset();
-  statusMessage('تم إرسال العرض إلى البائع. يمكنك متابعة حالته من لوحة المشتري.');
+  try {
+    const { error } = await supabase.from('offers').insert({
+      project_id: project.id,
+      buyer_id: context.user.id,
+      price_amount: price,
+      currency: project.currency || 'DZD',
+      message: document.getElementById('offerMessage').value.trim() || null,
+    });
+    if (error) throw error;
+    form.reset();
+    statusMessage('تم إرسال العرض إلى البائع. يمكنك متابعة حالته من لوحة المشتري.');
+  } catch (error) {
+    console.error('Offer submission failed', error);
+    const message = error?.code === '42501'
+      ? 'تعذر إرسال العرض وفق صلاحيات الحساب. تأكد أن حسابك مشتري وأن الإعلان منشور.'
+      : mapSupabaseError(error);
+    statusMessage(message, true);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function statusMessage(message, isError = false) {

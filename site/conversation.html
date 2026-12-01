@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>محادثة الصفقة | خِفّة</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/shared.css">
+  <style>
+    body{margin:0;background:#f8fafc;color:#0f172a;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+    header{background:#fff;border-bottom:1px solid #e2e8f0;padding:15px 5%}
+    .top{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:16px}
+    .brand{font-size:22px;font-weight:700;text-decoration:none;color:#0f172a}.brand span{color:#0ea5e9}
+    main{max-width:900px;margin:30px auto;padding:0 16px}
+    .panel{background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 4px 18px #0f172a0a;overflow:hidden}
+    .panel-head{padding:20px 22px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    h1{font-size:22px;margin:0 0 4px}.sub{color:#64748b;margin:0;font-size:14px}
+    .messages{height:min(58vh,620px);min-height:320px;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+    .message{max-width:min(78%,620px);padding:11px 14px;border-radius:14px;background:#f1f5f9;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+    .message.mine{background:#e0f2fe;align-self:flex-end}.message small{display:block;margin-top:5px;color:#64748b;font-size:11px}
+    .empty{margin:auto;color:#64748b;text-align:center}.composer{padding:16px 20px;border-top:1px solid #e2e8f0;display:flex;gap:10px}
+    .composer textarea{flex:1;min-width:0;min-height:48px;max-height:150px;resize:vertical;border:1px solid #cbd5e1;border-radius:12px;padding:11px;font:inherit}
+    .composer button,.back{border:0;border-radius:10px;padding:10px 16px;background:#0284c7;color:#fff;text-decoration:none;font:inherit;font-weight:700;cursor:pointer}
+    .composer[hidden]{display:none}
+    .composer button:disabled{opacity:.55;cursor:wait}.status{min-height:24px;padding:0 20px 10px;color:#047857}.status[data-error="true"]{color:#b91c1c}
+    @media(max-width:600px){main{margin:18px auto;padding:0 10px}.panel-head{align-items:flex-start;padding:16px}.messages{height:56vh;padding:14px}.composer{padding:12px;flex-direction:column}.composer button{width:100%}.message{max-width:88%}}
+  </style>
+</head>
+<body>
+  <header><div class="top"><a class="brand" href="/"><span>.Khifa</span> خِفّة</a><a class="back" id="conversationBack" href="/buyer-dashboard">العودة</a></div></header>
+  <main>
+    <section class="panel" aria-labelledby="conversationTitle">
+      <div class="panel-head"><div><h1 id="conversationTitle">محادثة الصفقة</h1><p class="sub">تظهر المحادثة بعد قبول عرض الشراء.</p></div></div>
+      <div class="messages" id="conversationMessages" aria-live="polite"><p class="empty">جارٍ فتح المحادثة…</p></div>
+      <p class="status" id="conversationStatus" role="status" aria-live="polite"></p>
+      <form class="composer" id="conversationForm">
+        <label class="sr-only" for="conversationBody">اكتب رسالة</label>
+        <textarea id="conversationBody" maxlength="5000" rows="2" placeholder="اكتب رسالتك للطرف الآخر…" required></textarea>
+        <button id="conversationSend" type="submit">إرسال الرسالة</button>
+      </form>
+    </section>
+  </main>
+  <script type="module" src="assets/js/conversation.js"></script>
+</body>
+</html>

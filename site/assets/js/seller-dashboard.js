@@ -24,7 +24,7 @@ function renderProject(project) {
   const archiveButton = project.status === 'archived'
     ? `<button class="small-btn" data-restore-project="${escapeHtml(project.id)}">استعادة كمسودة</button>`
     : project.status === 'sold' ? '' : `<button class="small-btn" data-archive-project="${escapeHtml(project.id)}">أرشفة</button>`;
-  return `<div class="project"><div class="project-info"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(projectTypeNames[project.project_type] || 'أصل رقمي')} · ${formatMoney(project.price_amount, project.currency)} · ${project.monthly_visits == null ? 'الزيارات غير محددة' : `${Number(project.monthly_visits).toLocaleString('ar-DZ')} زيارة`}</p><span class="status ${statusClass(project.status)}">${statusNames[project.status] || project.status}</span>${moderation ? `<small style="display:block;margin-top:5px;color:#64748b">${moderationNames[moderation.status] || ''}${moderation.moderation_note ? ` · ${escapeHtml(moderation.moderation_note)}` : ''}</small>` : ''}</div><div class="project-actions"><a class="small-btn" href="add-project.html?id=${encodeURIComponent(project.id)}">تعديل</a>${project.status === 'published' ? `<a class="small-btn" href="project.html?id=${encodeURIComponent(project.id)}">عرض الإعلان</a>` : ''}${canSubmit ? `<button class="small-btn" data-submit-project="${escapeHtml(project.id)}">إرسال للمراجعة</button>` : ''}${archiveButton}</div></div>`;
+  return `<div class="project"><div class="project-info"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(projectTypeNames[project.project_type] || 'أصل رقمي')} · ${formatMoney(project.price_amount, project.currency)} · ${project.monthly_visits == null ? 'الزيارات غير محددة' : `${Number(project.monthly_visits).toLocaleString('ar-DZ')} زيارة`}</p><span class="status ${statusClass(project.status)}">${statusNames[project.status] || project.status}</span>${moderation ? `<small style="display:block;margin-top:5px;color:#64748b">${moderationNames[moderation.status] || ''}${moderation.moderation_note ? ` · ${escapeHtml(moderation.moderation_note)}` : ''}</small>` : ''}</div><div class="project-actions"><a class="small-btn" href="/add-project?id=${encodeURIComponent(project.id)}">تعديل</a>${project.status === 'published' ? `<a class="small-btn" href="/project?id=${encodeURIComponent(project.id)}">عرض الإعلان</a>` : ''}${canSubmit ? `<button class="small-btn" data-submit-project="${escapeHtml(project.id)}">إرسال للمراجعة</button>` : ''}${archiveButton}</div></div>`;
 }
 
 function renderProjects() {
@@ -56,7 +56,7 @@ function renderOffers() {
 function renderOffer(offer) {
   const buyerName = offer.profiles?.display_name || 'مشتري على خِفّة';
   const canRespond = offer.status === 'pending';
-  return `<div class="offer"><div><h3>${escapeHtml(offer.projects?.title || 'مشروعك')}</h3><p>عرض من المشتري: ${escapeHtml(buyerName)}<br>${escapeHtml(offer.message || 'بدون رسالة')}<br><span class="status">${offerNames[offer.status] || offer.status}</span></p></div><div><div class="offer-price">${formatMoney(offer.price_amount, offer.currency)}</div>${canRespond ? `<div class="offer-actions"><button class="btn accept" data-offer-action="accepted" data-offer-id="${escapeHtml(offer.id)}">قبول</button><button class="btn reject" data-offer-action="rejected" data-offer-id="${escapeHtml(offer.id)}">رفض</button></div>` : ''}</div></div>`;
+  return `<div class="offer"><div><h3>${escapeHtml(offer.projects?.title || 'مشروعك')}</h3><p>عرض من المشتري: ${escapeHtml(buyerName)}<br>${escapeHtml(offer.message || 'بدون رسالة')}<br><span class="status">${offerNames[offer.status] || offer.status}</span></p>${offer.status === 'accepted' ? `<a class="small-btn" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع المشتري</a>` : ''}</div><div><div class="offer-price">${formatMoney(offer.price_amount, offer.currency)}</div>${canRespond ? `<div class="offer-actions"><button class="btn accept" data-offer-action="accepted" data-offer-id="${escapeHtml(offer.id)}">قبول</button><button class="btn reject" data-offer-action="rejected" data-offer-id="${escapeHtml(offer.id)}">رفض</button></div>` : ''}</div></div>`;
 }
 
 function bindProjectButtons() {
@@ -134,7 +134,7 @@ async function load() {
   renderProjects();
   renderOffers();
   const accountSection = document.querySelector('#account .section');
-  if (accountSection) accountSection.innerHTML = `<h2>معلومات الحساب</h2><br><p>الاسم: ${escapeHtml(context.profile?.display_name || 'مستخدم خِفّة')}</p><br><p>البريد الإلكتروني: ${escapeHtml(context.user.email || '')}</p><br><p>نوع الحساب: بائع</p><br><a class="btn primary" href="profile.html">تعديل الملف الشخصي</a>`;
+  if (accountSection) accountSection.innerHTML = `<h2>معلومات الحساب</h2><br><p>الاسم: ${escapeHtml(context.profile?.display_name || 'مستخدم خِفّة')}</p><br><p>البريد الإلكتروني: ${escapeHtml(context.user.email || '')}</p><br><p>نوع الحساب: بائع</p><br><a class="btn primary" href="/profile">تعديل الملف الشخصي</a>`;
 }
 
 await load();

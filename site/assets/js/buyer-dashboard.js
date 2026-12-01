@@ -28,7 +28,7 @@ function renderFavorites() {
   favoritePanel.innerHTML = favorites.map((row) => {
     const project = row.projects;
     if (!project) return `<article class="item"><div><h3>لم يعد هذا الإعلان منشوراً</h3><p>احتفظنا بالمفضلة في حسابك.</p><button class="btn light" data-remove-favorite="${escapeHtml(row.id)}">إزالة من المفضلة</button></div></article>`;
-    return `<article class="item"><div style="display:flex;gap:12px;align-items:center">${imageMarkup(project)}<div><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(projectTypeNames[project.project_type] || 'مشروع رقمي')} · ${escapeHtml(project.description || '')}</p><div class="actions"><a class="btn primary" href="project.html?id=${encodeURIComponent(project.id)}">عرض التفاصيل</a><button class="btn light" data-remove-favorite="${escapeHtml(row.id)}">إزالة</button></div></div></div><strong class="price">${formatMoney(project.price_amount, project.currency)}</strong></article>`;
+    return `<article class="item"><div style="display:flex;gap:12px;align-items:center">${imageMarkup(project)}<div><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(projectTypeNames[project.project_type] || 'مشروع رقمي')} · ${escapeHtml(project.description || '')}</p><div class="actions"><a class="btn primary" href="/project?id=${encodeURIComponent(project.id)}">عرض التفاصيل</a><button class="btn light" data-remove-favorite="${escapeHtml(row.id)}">إزالة</button></div></div></div><strong class="price">${formatMoney(project.price_amount, project.currency)}</strong></article>`;
   }).join('');
   favoritePanel.querySelectorAll('[data-remove-favorite]').forEach((button) => button.addEventListener('click', () => removeFavorite(button.dataset.removeFavorite)));
 }
@@ -41,7 +41,7 @@ function renderOffers() {
     return;
   }
   const labels = { pending: 'بانتظار الرد', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'مسحوب' };
-  offersPanel.innerHTML = offers.map((offer) => `<article class="item"><div><h3>${escapeHtml(offer.projects?.title || 'إعلان لم يعد منشوراً')}</h3><p>عرضك: ${formatMoney(offer.price_amount, offer.currency)}<br>${escapeHtml(offer.message || 'بدون رسالة')}</p><span class="status">${labels[offer.status] || 'قيد المتابعة'}</span></div><strong class="price">${new Date(offer.created_at).toLocaleDateString('ar-DZ')}</strong></article>`).join('');
+  offersPanel.innerHTML = offers.map((offer) => `<article class="item"><div><h3>${escapeHtml(offer.projects?.title || 'إعلان لم يعد منشوراً')}</h3><p>عرضك: ${formatMoney(offer.price_amount, offer.currency)}<br>${escapeHtml(offer.message || 'بدون رسالة')}</p><span class="status">${labels[offer.status] || 'قيد المتابعة'}</span>${offer.status === 'accepted' ? `<div class="actions"><a class="btn primary" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع البائع</a></div>` : ''}</div><strong class="price">${new Date(offer.created_at).toLocaleDateString('ar-DZ')}</strong></article>`).join('');
 }
 
 async function removeFavorite(id) {

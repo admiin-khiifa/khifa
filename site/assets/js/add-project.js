@@ -139,55 +139,48 @@ async function saveProject(forReview) {
   if (button && button.tagName === 'BUTTON') button.disabled = true;
   setStatus(forReview ? 'جارٍ حفظ المشروع وإرساله للمراجعة…' : 'جارٍ حفظ المشروع…');
 
-  const payload = getPayload(data);
-  const saveResult = projectId
-    ? await supabase.from('projects').update(payload)
-        .eq('id', projectId).eq('seller_id', context.user.id).select('id').single()
-    : await supabase.from('projects').insert({ seller_id: context.user.id, ...payload }).select('id').single();
+  try {
+    const payload = getPayload(data);
+    const saveResult = projectId
+      ? await supabase.from('projects').update(payload)
+          .eq('id', projectId).eq('seller_id', context.user.id).select('id').single()
+      : await supabase.from('projects').insert({ seller_id: context.user.id, ...payload }).select('id').single();
 
-  if (saveResult.error) {
-    if (button) button.disabled = false;
-    console.error('Project save failed', saveResult.error);
-    return setStatus(mapSupabaseError(saveResult.error), true);
-  }
+    if (saveResult.error) throw saveResult.error;
+    projectId = saveResult.data.id;
+    if (!query.has('id')) history.replaceState(null, '', `/add-project?id=${encodeURIComponent(projectId)}`);
 
-  projectId = saveResult.data.id;
-  if (!query.has('id')) history.replaceState(null, '', `/add-project?id=${encodeURIComponent(projectId)}`);
-
-  const uploadErrors = await uploadAttachments(data, images);
-
-  if (forReview) {
-    const { error: reviewError } = await supabase.rpc('khifa_submit_project_for_review', { p_project_id: projectId });
-    if (reviewError) {
-      if (button) button.disabled = false;
-      console.error('Project review submission failed', reviewError);
-      return setStatus(mapSupabaseError(reviewError), true);
-    }
+    const uploadErrors = await uploadAttachments(data, images);
     if (uploadErrors.length) {
-      setStatus(`تم إرسال المشروع للمراجعة، لكن تعذر رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
-      setTimeout(() => { location.href = '/seller-dashboard'; }, 1500);
+      setStatus(`حُفظ المشروع كمسودة، لكن تعذر حفظ بعض المرفقات: ${uploadErrors.join('، ')}. أصلح الخطأ ثم أعد الإرسال.`, true);
       return;
     }
-    location.href = '/seller-dashboard';
-    return;
-  }
+    if (forReview) {
+      const { error: reviewError } = await supabase.rpc('khifa_submit_project_for_review', { p_project_id: projectId });
+      if (reviewError) throw reviewError;
+      location.href = '/seller-dashboard';
+      return;
+    }
 
-  if (button) button.disabled = false;
-  if (uploadErrors.length) {
-    return setStatus(`تم حفظ المسودة، لكن تعذر رفع بعض المرفقات: ${uploadErrors.join('، ')}.`, true);
+    setStatus('حُفظ المشروع كمسودة في قاعدة بيانات خِفّة.');
+  } catch (error) {
+    console.error(forReview ? 'Project review submission failed' : 'Project save failed', error);
+    setStatus(mapSupabaseError(error), true);
+  } finally {
+    if (button && button.tagName === 'BUTTON') button.disabled = false;
   }
-  setStatus('حُفظ المشروع كمسودة في قاعدة بيانات خِفّة.');
 }
 
 async function uploadAttachments(data, imageFiles) {
   const errors = [];
   const folder = `${context.user.id}/${projectId}`;
 
-  const { data: existingImages } = await supabase
+  const { data: existingImages, error: imageReadError } = await supabase
     .from('project_images')
     .select('alt_text,sort_order')
     .eq('project_id', projectId)
     .order('sort_order', { ascending: false });
+  if (imageReadError) errors.push(`تعذر التحقق من الصور المحفوظة (${mapSupabaseError(imageReadError)})`);
 
   const existingImageLabels = new Set((existingImages || []).map((row) => row.alt_text));
   let sortOrder = (existingImages?.[0]?.sort_order ?? -1) + 1;
@@ -232,10 +225,11 @@ async function uploadAttachments(data, imageFiles) {
     imageNames.textContent = 'تم رفع الصور إلى مساحة المشروع.';
   }
 
-  const { data: existingDocs } = await supabase
+  const { data: existingDocs, error: docsReadError } = await supabase
     .from('project_verification_files')
     .select('document_type,original_name')
     .eq('project_id', projectId);
+  if (docsReadError) errors.push(`تعذر التحقق من المستندات المحفوظة (${mapSupabaseError(docsReadError)})`);
 
   const existingDocKeys = new Set((existingDocs || []).map((row) => `${row.document_type}:${row.original_name}`));
 
