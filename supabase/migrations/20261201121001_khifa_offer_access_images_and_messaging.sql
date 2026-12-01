@@ -7,6 +7,22 @@ alter table public.project_images enable row level security;
 alter table public.project_moderation enable row level security;
 alter table public.offers enable row level security;
 
+-- These guards were originally created as permissive policies. That made
+-- their single "not suspended" condition OR with the participant policies,
+-- allowing any active authenticated user to read or alter unrelated offers
+-- and attach images to another seller's project. Make them restrictive so
+-- the specific participant/ownership policies below still control access.
+drop policy if exists "Khifa suspended users cannot manage offers" on public.offers;
+create policy "Khifa suspended users cannot manage offers"
+  on public.offers as restrictive for all to authenticated
+  using (not khifa_private.is_current_user_suspended())
+  with check (not khifa_private.is_current_user_suspended());
+
+drop policy if exists "Khifa suspended users cannot add project images" on public.project_images;
+create policy "Khifa suspended users cannot add project images"
+  on public.project_images as restrictive for insert to authenticated
+  with check (not khifa_private.is_current_user_suspended());
+
 -- Public cards and project details need to read image metadata for published
 -- projects. Sellers can read their own images while editing drafts.
 create policy "Khifa published project images are readable"
