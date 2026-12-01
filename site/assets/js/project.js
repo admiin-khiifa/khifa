@@ -1,6 +1,6 @@
 import { mountSharedUI, openKhifaAuth } from './auth-ui.js';
 import { escapeHtml, formatMoney, mapSupabaseError, projectIcons, projectTypeNames } from './core.js';
-import { PROJECT_IMAGES_BUCKET, supabase } from './supabase.js';
+import { AVATAR_BUCKET, PROJECT_IMAGES_BUCKET, supabase } from './supabase.js';
 
 const context = await mountSharedUI();
 const layout = document.querySelector('main .layout');
@@ -18,7 +18,7 @@ if (!id) {
 }
 
 async function loadProject() {
-  const fields = 'id,seller_id,category_id,title,description,project_type,price_amount,currency,project_url,demo_url,monthly_profit,monthly_visits,project_age,income_source,sale_reason,status,published_at,created_at,project_categories(name),profiles(display_name,created_at),project_images(storage_path,alt_text,sort_order)';
+  const fields = 'id,seller_id,category_id,title,description,project_type,price_amount,currency,project_url,demo_url,monthly_profit,monthly_visits,project_age,income_source,sale_reason,status,published_at,created_at,project_categories(name),profiles(display_name,avatar_url,bio,created_at),project_images(storage_path,alt_text,sort_order)';
   let query = supabase.from('projects').select(fields).eq('id', id);
   if (context?.profile?.account_type === 'seller') query = query.or(`status.eq.published,seller_id.eq.${context.user.id}`);
   else query = query.eq('status', 'published');
@@ -37,7 +37,7 @@ function detailMarkup() {
   return `<div><section class="card"><div class="gallery" id="projectGallery"></div><div class="tags"><span class="tag" id="projectCategory"></span><span class="tag verified" id="projectStatus"></span></div><h1 id="projectTitle"></h1><p class="description" id="projectDescription"></p><div class="metrics"><div class="metric"><strong id="projectProfit"></strong><small>الربح الشهري المعلن</small></div><div class="metric"><strong id="projectVisits"></strong><small>زيارة شهرياً</small></div><div class="metric"><strong id="projectAge"></strong><small>عمر المشروع</small></div></div></section>
     <section class="card"><h2>نبذة عن المشروع</h2><p class="description" id="projectLongDescription"></p></section>
     <section class="card"><h2>معلومات المشروع</h2><div class="info-list"><div class="info-row"><span>نوع الأصل</span><strong id="projectType"></strong></div><div class="info-row"><span>رابط المشروع</span><strong id="projectUrl"></strong></div><div class="info-row"><span>تاريخ النشر</span><strong id="projectPublishedAt"></strong></div><div class="info-row"><span>مصدر الدخل</span><strong id="projectIncome"></strong></div><div class="info-row"><span>سبب البيع</span><strong id="projectSaleReason"></strong></div></div></section>
-    <section class="card"><h2>معلومات البائع</h2><div class="seller"><div class="avatar">👤</div><div><strong id="sellerName"></strong><small>عضو على خِفّة</small></div></div><p class="disclaimer">لا تعرض خِفّة بيانات التواصل الخاصة بالبائع.</p></section>
+    <section class="card"><h2>معلومات البائع</h2><div class="seller"><div class="avatar" id="sellerAvatar">👤</div><div><strong id="sellerName"></strong><small id="sellerBio">عضو على خِفّة</small></div></div><p class="disclaimer">لا تعرض خِفّة بيانات التواصل الخاصة بالبائع.</p></section>
     <section class="card" id="offer"><h2>تقديم عرض شراء</h2><form id="offerForm"><div class="form-group"><label for="offerPrice">السعر الذي تقترحه (دج)</label><input type="number" id="offerPrice" min="1" required placeholder="أدخل عرضك"></div><div class="form-group"><label for="offerMessage">رسالة للبائع</label><textarea id="offerMessage" maxlength="2000" placeholder="اكتب رسالتك..."></textarea></div><button class="btn primary" type="submit">إرسال العرض</button></form><p class="disclaimer" id="offerStatus" role="status" aria-live="polite"></p></section>
     </div><aside><section class="card price-card"><div class="tags"><span class="tag">السعر المطلوب</span></div><div class="price" id="projectPrice"></div><p class="note" id="priceNote"></p><button class="btn primary" id="scrollToOffer" type="button">قدّم عرض شراء</button><button class="btn secondary" id="favoriteProjectBtn" type="button">♡ أضف إلى المفضلة</button><button class="btn secondary" type="button" disabled>المراسلات غير متاحة حالياً</button><hr style="border:0;border-top:1px solid #E2E8F0;margin:20px 0"><h2>حماية الصفقة</h2><div class="feature"><b>✓</b> خضع الإعلان لمراجعة الإدارة قبل نشره.</div><div class="feature"><b>✓</b> راجع الأصول وشروط النقل مع البائع.</div><p class="disclaimer">لا توفر خِفّة حالياً خدمة حجز أو تحويل الأموال.</p></section></aside>`;
 }
@@ -75,6 +75,13 @@ function fillProject(project) {
   setText('projectIncome', project.income_source);
   setText('projectSaleReason', project.sale_reason);
   setText('sellerName', project.profiles?.display_name || 'بائع على خِفّة');
+  const avatar = document.getElementById('sellerAvatar');
+  const avatarPath = project.profiles?.avatar_url;
+  if (avatarPath) {
+    const src = /^https?:\/\//i.test(avatarPath) ? avatarPath : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(avatarPath).data.publicUrl;
+    avatar.innerHTML = `<img src="${escapeHtml(src)}" alt="الصورة الشخصية للبائع" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`;
+  }
+  setText('sellerBio', project.profiles?.bio || 'عضو على خِفّة');
   setText('projectPrice', formatMoney(project.price_amount, project.currency));
   setText('priceNote', project.monthly_profit == null ? 'بيانات السعر مقدمة من البائع.' : `الربح الشهري المعلن: ${formatMoney(project.monthly_profit, project.currency)} — لم تتحقق خِفّة من الأرقام.`);
 

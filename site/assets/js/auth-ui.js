@@ -1,4 +1,4 @@
-import { supabase } from './supabase.js';
+import { AVATAR_BUCKET, supabase } from './supabase.js';
 import {
   APP_ROUTES,
   escapeHtml,
@@ -143,6 +143,24 @@ function syncAuthTriggers(context, optimisticAuth = false) {
 
 function renderNavigation(context) {
   const role = context?.profile?.account_type;
+  document.querySelectorAll('[data-buyer-nav]').forEach((link) => {
+    link.hidden = role === 'seller';
+    link.style.display = role === 'seller' ? 'none' : '';
+  });
+  const buyerIcon = document.getElementById('buyerDashboardIcon');
+  if (buyerIcon) buyerIcon.hidden = role !== 'buyer';
+  const avatar = document.getElementById('navAvatar');
+  if (avatar) {
+    avatar.hidden = !context;
+    if (context) {
+      const name = context.profile?.display_name || context.user.email || 'خِفّة';
+      const path = context.profile?.avatar_url;
+      const src = path
+        ? (/^https?:\/\//i.test(path) ? path : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl)
+        : '';
+      avatar.innerHTML = src ? `<img src="${escapeHtml(src)}" alt="">` : escapeHtml(name.trim().charAt(0) || 'خ');
+    }
+  }
   const links = [
     ['⌂', 'الرئيسية', APP_ROUTES.home],
     ['▦', 'استكشاف المشاريع', APP_ROUTES.explore],

@@ -1,0 +1,1 @@
+grant update (is_service_provider) on public.profiles to authenticated;

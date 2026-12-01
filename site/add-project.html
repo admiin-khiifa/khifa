@@ -107,6 +107,9 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 @media(max-width:700px){.container{width:94%!important;padding-left:0!important;padding-right:0!important}.hero{padding:26px 18px!important}.top-actions{gap:8px}.khifa-menu-btn{top:10px!important;right:10px!important}}
 </style>
 <link rel="stylesheet" href="assets/css/shared.css">
+<style>
+.main-image-picker{margin-top:18px;padding:16px;border:1px solid #e2e8f0;border-radius:12px;background:#f8fafc}.image-choice-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.image-choice{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;cursor:pointer}.image-choice img{width:52px;height:46px;border-radius:7px;object-fit:cover}.image-choice span{font-size:12px;overflow-wrap:anywhere}.image-choice input{width:18px;height:18px;accent-color:#0ea5e9;flex:none}
+</style>
 </head>
 <body>
 
@@ -228,6 +231,7 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
     <input id="images" type="file" accept="image/png,image/jpeg" multiple>
    </label>
    <div class="files" id="imageNames"></div>
+   <div class="main-image-picker"><strong>اختر الصورة الرئيسية</strong><p class="hint">ستظهر الصورة المختارة كغلاف المشروع في السوق.</p><div id="mainImageChoices" class="image-choice-list"><p class="hint">اختر الصور أولاً لتحديد الصورة الرئيسية.</p></div></div>
   </section>
 
   <section class="card">

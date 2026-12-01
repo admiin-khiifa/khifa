@@ -87,15 +87,16 @@ if (!context) {
   main.hidden = true;
   openKhifaAuth('choose');
 } else if (!['buyer', 'seller'].includes(context.profile?.account_type)) {
-  showPageError('المحادثات متاحة للمشتري والبائع المرتبطين بعرض مقبول فقط.');
+  showPageError('المحادثات متاحة للمشتري والبائع المرتبطين بعرض نشط.');
 } else if (context.suspended) {
   showPageError('الحساب موقوف مؤقتاً ولا يمكنه استخدام المحادثات.');
 } else if (!offerId) {
   showPageError('لم نعثر على رقم العرض المرتبط بهذه المحادثة. افتحها من لوحة الحساب.');
 } else {
-  document.getElementById('conversationBack').href = context.profile.account_type === 'seller'
-    ? '/seller-dashboard'
-    : '/buyer-dashboard';
+  const backPath = new URLSearchParams(location.search).get('back');
+  document.getElementById('conversationBack').href = backPath && /^\/(seller-dashboard|buyer-dashboard)(\?|$)/.test(backPath)
+    ? backPath
+    : context.profile.account_type === 'seller' ? '/seller-dashboard?view=offers' : '/buyer-dashboard';
   try {
     const { data, error } = await supabase.rpc('khifa_open_offer_conversation', { p_offer_id: offerId });
     if (error) throw error;
@@ -108,7 +109,7 @@ if (!context) {
   } catch (error) {
     console.error('Conversation could not be opened.', error);
     showPageError(error?.code === '42501'
-      ? 'لا يمكن فتح المحادثة إلا للمشتري والبائع بعد قبول العرض.'
+      ? 'لا يمكن فتح المحادثة إلا للمشتري والبائع المرتبطين بعرض قيد التفاوض أو مقبول.'
       : mapSupabaseError(error));
   }
 }

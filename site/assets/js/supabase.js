@@ -12,3 +12,4 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
 
 export const PROJECT_IMAGES_BUCKET = 'khifa-project-images';
 export const PROJECT_VERIFICATION_BUCKET = 'khifa-project-verification';
+export const AVATAR_BUCKET = 'khifa-avatars';

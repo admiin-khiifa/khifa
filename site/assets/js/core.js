@@ -69,7 +69,7 @@ export async function getContext() {
   if (userError || !user) return null;
 
   const [profileResult, adminResult, suspensionResult] = await Promise.all([
-    supabase.from('profiles').select('id,display_name,account_type,created_at').eq('id', user.id).maybeSingle(),
+    supabase.from('profiles').select('id,display_name,avatar_url,bio,is_service_provider,account_type,created_at').eq('id', user.id).maybeSingle(),
     supabase.from('admin_roles').select('role,is_active,expires_at').eq('user_id', user.id).maybeSingle(),
     supabase.from('user_suspensions').select('reason,starts_at,ends_at,revoked_at').eq('user_id', user.id).is('revoked_at', null),
   ]);

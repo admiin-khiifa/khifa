@@ -1,6 +1,6 @@
 import { mountSharedUI } from './auth-ui.js';
 import { escapeHtml, formatMoney, mapSupabaseError, projectTypeNames } from './core.js';
-import { supabase } from './supabase.js';
+import { AVATAR_BUCKET, supabase } from './supabase.js';
 
 void (async () => {
 const context = await mountSharedUI({ requiredRole: 'seller' });
@@ -11,6 +11,7 @@ const moderationNames = { pending: 'بانتظار المراجعة', approved: 
 const offerNames = { pending: 'بانتظار الرد', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'مسحوب' };
 let projects = [];
 let offers = [];
+let serviceRequests = [];
 
 function statusClass(status) {
   if (status === 'published') return 'published';
@@ -46,18 +47,39 @@ function renderOffers() {
   if (cards[2]) cards[2].querySelector('h2').textContent = String(offers.length);
   const empty = '<p class="empty">لا توجد عروض شراء على مشاريعك حالياً.</p>';
   const offerList = offers.length ? offers.map(renderOffer).join('') : empty;
+  const serviceRequestList = serviceRequests.length ? serviceRequests.map(renderServiceRequest).join('') : '<p class="empty">لا توجد طلبات خدمة جديدة.</p>';
   const overviewSection = document.querySelectorAll('#overview > .section')[1];
   if (overviewSection) overviewSection.innerHTML = `<div class="section-header"><h2>أحدث عروض الشراء</h2><button class="small-btn" type="button" onclick="showSection('offers')">عرض الكل</button></div>${offerList}`;
   const offersRoot = document.querySelector('#offers .section');
-  if (offersRoot) offersRoot.innerHTML = `<div class="section-header"><h2>عروض الشراء</h2></div>${offerList}`;
+  if (offersRoot) offersRoot.innerHTML = `<div class="section-header"><h2>عروض الشراء</h2></div>${offerList}<div class="section-header" style="margin-top:24px"><h2>طلبات الخدمات</h2></div><div id="incomingServiceRequests">${serviceRequestList}</div>`;
   bindOfferButtons();
 }
 
 function renderOffer(offer) {
   const buyerName = offer.profiles?.display_name || 'مشتري على خِفّة';
+  const buyerAvatarPath = offer.profiles?.avatar_url;
+  const buyerAvatarUrl = buyerAvatarPath
+    ? (/^https?:\/\//i.test(buyerAvatarPath) ? buyerAvatarPath : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(buyerAvatarPath).data.publicUrl)
+    : '';
   const lastUpdated = new Date(offer.updated_at || offer.created_at).toLocaleDateString('ar-DZ');
   const canRespond = offer.status === 'pending';
-  return `<div class="offer"><div><h3>${escapeHtml(offer.projects?.title || 'مشروعك')}</h3><p>عرض من المشتري: ${escapeHtml(buyerName)}<br>${escapeHtml(offer.message || 'بدون رسالة')}<br><span class="status">${offerNames[offer.status] || offer.status}</span><br><small>آخر تحديث: ${escapeHtml(lastUpdated)}</small></p>${offer.status === 'accepted' ? `<a class="small-btn" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع المشتري</a>` : ''}</div><div><div class="offer-price">${formatMoney(offer.price_amount, offer.currency)}</div>${canRespond ? `<div class="offer-actions"><button class="btn accept" data-offer-action="accepted" data-offer-id="${escapeHtml(offer.id)}">قبول</button><button class="btn reject" data-offer-action="rejected" data-offer-id="${escapeHtml(offer.id)}">رفض</button></div>` : ''}</div></div>`;
+  const chatLink = ['pending', 'accepted'].includes(offer.status)
+    ? `<a class="conversation-link" href="/conversation?offerId=${encodeURIComponent(offer.id)}&amp;back=%2Fseller-dashboard%3Fview%3Doffers">فتح المحادثة مع المشتري</a>`
+    : '';
+  const avatarMarkup = buyerAvatarUrl
+    ? `<img class="offer-avatar" src="${escapeHtml(buyerAvatarUrl)}" alt="">`
+    : `<span class="offer-avatar">${escapeHtml(buyerName.trim().charAt(0) || 'م')}</span>`;
+  return `<div class="offer"><div class="offer-main">${avatarMarkup}<div><h3>${escapeHtml(offer.projects?.title || 'مشروعك')}</h3><p>عرض من المشتري: ${escapeHtml(buyerName)}<br>${escapeHtml(offer.message || 'بدون رسالة')}<br><span class="status">${offerNames[offer.status] || offer.status}</span><br><small>آخر تحديث: ${escapeHtml(lastUpdated)}</small></p>${chatLink}</div></div><div><div class="offer-price">${formatMoney(offer.price_amount, offer.currency)}</div>${canRespond ? `<div class="offer-actions"><button class="btn accept" data-offer-action="accepted" data-offer-id="${escapeHtml(offer.id)}">قبول</button><button class="btn reject" data-offer-action="rejected" data-offer-id="${escapeHtml(offer.id)}">رفض</button></div>` : ''}</div></div>`;
+}
+
+function renderServiceRequest(request) {
+  const date = new Date(request.created_at).toLocaleDateString('ar-DZ');
+  return `<article class="service-request"><strong>${escapeHtml(request.profiles?.display_name || 'مشتري على خِفّة')}</strong><p>${escapeHtml(request.message)}</p><small>${escapeHtml(date)} · ${escapeHtml(request.status || 'جديد')}</small></article>`;
+}
+
+function renderSales() {
+  const sold = projects.filter((project) => project.status === 'sold');
+  $('salesList').innerHTML = sold.length ? sold.map(renderProject).join('') : '<p class="empty">ستظهر هنا المشاريع التي اكتمل بيعها.</p>';
 }
 
 function bindProjectButtons() {
@@ -116,23 +138,31 @@ async function respondToOffer(button) {
   }
 }
 
-function showSection(sectionId, element) {
+function showSection(sectionId, element, updateHistory = true) {
   document.querySelectorAll('main section').forEach((section) => section.classList.add('hidden'));
   document.getElementById(sectionId)?.classList.remove('hidden');
   document.querySelectorAll('.nav-link').forEach((link) => link.classList.remove('active'));
   const target = element || document.querySelector(`.nav-link[href="#${sectionId}"]`);
   target?.classList.add('active');
+  document.querySelectorAll('.dashboard-tab').forEach((button) => button.classList.toggle('active', button.dataset.dashboardSection === sectionId));
+  if (updateHistory) {
+    const url = new URL(location.href);
+    url.searchParams.set('view', sectionId);
+    history.pushState({ sellerSection: sectionId }, '', url);
+  }
 }
 window.showSection = showSection;
 
 async function load() {
-  const [projectResult, offerResult] = await Promise.all([
+  const [projectResult, offerResult, serviceRequestResult] = await Promise.all([
     supabase.from('projects').select('id,title,project_type,status,price_amount,currency,monthly_visits,created_at,updated_at,project_moderation(status,moderation_note)')
       .eq('seller_id', context.user.id).order('updated_at', { ascending: false }),
-    supabase.from('offers').select('id,project_id,buyer_id,price_amount,currency,message,status,created_at,updated_at,projects!inner(title,seller_id),profiles!offers_buyer_id_fkey(display_name)')
+    supabase.from('offers').select('id,project_id,buyer_id,price_amount,currency,message,status,created_at,updated_at,projects!inner(title,seller_id),profiles!offers_buyer_id_fkey(display_name,avatar_url)')
       .eq('projects.seller_id', context.user.id).order('updated_at', { ascending: false }),
+    supabase.from('service_requests').select('id,message,status,created_at,profiles!service_requests_buyer_id_fkey(display_name)')
+      .eq('seller_id', context.user.id).order('created_at', { ascending: false }),
   ]);
-  const error = projectResult.error || offerResult.error;
+  const error = projectResult.error || offerResult.error || serviceRequestResult.error;
   if (error) {
     console.error('Seller dashboard load failed', error);
     $('projectList').innerHTML = '<p class="empty">تعذر تحميل بيانات اللوحة. أعد المحاولة بعد قليل.</p>';
@@ -140,12 +170,28 @@ async function load() {
   }
   projects = projectResult.data || [];
   offers = offerResult.data || [];
+  serviceRequests = serviceRequestResult.data || [];
   renderProjects();
   renderOffers();
+  renderSales();
+  const topAvatar = $('sellerTopAvatar');
+  if (topAvatar) {
+    const name = context.profile?.display_name || 'خِفّة';
+    const path = context.profile?.avatar_url;
+    const src = path ? (/^https?:\/\//i.test(path) ? path : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl) : '';
+    topAvatar.innerHTML = src ? `<img src="${escapeHtml(src)}" alt="">` : escapeHtml(name.trim().charAt(0) || 'خ');
+  }
   const accountSection = document.querySelector('#account .section');
   if (accountSection) accountSection.innerHTML = `<h2>معلومات الحساب</h2><br><p>الاسم: ${escapeHtml(context.profile?.display_name || 'مستخدم خِفّة')}</p><br><p>البريد الإلكتروني: ${escapeHtml(context.user.email || '')}</p><br><p>نوع الحساب: بائع</p><br><a class="btn primary" href="/profile">تعديل الملف الشخصي</a>`;
 }
 
+document.querySelectorAll('.dashboard-tab').forEach((button) => button.addEventListener('click', () => showSection(button.dataset.dashboardSection, button)));
+window.addEventListener('popstate', (event) => {
+  const sectionId = event.state?.sellerSection || new URLSearchParams(location.search).get('view') || 'overview';
+  showSection(sectionId, null, false);
+});
+const initialSection = new URLSearchParams(location.search).get('view') || 'overview';
+showSection(initialSection, null, false);
 await load();
 window.addEventListener('pageshow', load);
 })();

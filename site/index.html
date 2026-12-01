@@ -40,6 +40,8 @@ header{
   grid-column:2;justify-self:center;justify-content:center;flex-wrap:nowrap;white-space:nowrap;
 }
 .navlinks a:hover{color:var(--accent)}
+.type-menu-link{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;white-space:nowrap}
+.type-menu-link:hover{color:#b45309}
   .nav-auth{grid-column:3;justify-self:end;display:flex;align-items:center}
 .primary{background:var(--accent);color:white}
 .dark{background:var(--primary);color:white}
@@ -222,6 +224,64 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 @media(max-width:700px){.container{width:94%!important;padding-left:0!important;padding-right:0!important}.hero{padding:26px 18px!important}.top-actions{gap:8px}.khifa-menu-btn{top:10px!important;right:10px!important}}
 </style>
 <link rel="stylesheet" href="assets/css/shared.css">
+<style id="khifa-marketplace-layout">
+.nav{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.navlinks{gap:clamp(12px,1.8vw,26px)}
+.nav-auth{display:flex;align-items:center;justify-self:end;gap:10px;position:relative}
+.nav-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--primary);font-size:19px;cursor:pointer}
+.nav-icon:hover,.nav-icon[aria-expanded="true"]{border-color:#f59e0b;background:#fffbeb;color:#b45309}
+.buyer-dashboard-icon[hidden],.nav-avatar[hidden]{display:none}
+.nav-avatar{width:38px;height:38px;border-radius:50%;border:2px solid #bae6fd;overflow:hidden;display:grid;place-items:center;background:#e0f2fe;color:#0369a1;font-weight:700}
+.nav-avatar img{width:100%;height:100%;object-fit:cover}
+.nav-search{position:relative;display:flex}
+.search-panel{position:absolute;top:calc(100% + 12px);left:0;width:min(360px,88vw);display:flex;gap:8px;padding:9px;background:#fff;border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 40px #0f172a1a;z-index:30}
+.search-panel[hidden],.category-menu[hidden]{display:none}
+.search-panel input{min-width:0;flex:1;padding:9px 10px;border:0;outline:0}
+.search-panel button[type=submit]{border:0;border-radius:9px;padding:8px 12px;background:var(--accent);color:#fff;cursor:pointer}
+.type-menu{position:relative}
+.type-menu>button{padding:10px 13px;border:1px solid var(--border);border-radius:11px;background:#fff;color:var(--primary);cursor:pointer}
+.type-menu>button:hover{border-color:#f59e0b;color:#b45309}
+.category-menu{position:absolute;top:calc(100% + 10px);right:0;min-width:215px;display:grid;gap:3px;padding:8px;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 16px 40px #0f172a1a;z-index:30}
+.category-menu a{padding:9px 11px;border-radius:9px;color:#334155;font-size:13px;white-space:nowrap}
+.category-menu a:hover{background:#fffbeb;color:#b45309}
+.hero{min-height:450px;position:relative;display:flex;align-items:center;text-align:right;padding:70px 20px 110px;background:radial-gradient(circle at 18% 28%,#fef3c7 0,transparent 23%),linear-gradient(135deg,#fff 0%,#f8fafc 54%,#eff6ff 100%);overflow:hidden}
+.hero h1{font-size:clamp(38px,5vw,58px);line-height:1.4;margin-bottom:12px}
+.hero h1 span{display:block;color:var(--primary)}.hero h1 span:last-child{color:#d97706}
+.hero p{font-size:17px;color:#64748b;margin:0;max-width:560px}
+.hero .explore-cta{position:absolute;left:max(4%,calc((100% - 1280px)/2));bottom:34px;display:inline-flex;align-items:center;gap:9px;padding:13px 21px;border-radius:13px;background:#0f172a;color:#fff;font-weight:700;box-shadow:0 12px 25px #0f172a22;transition:transform .2s,box-shadow .2s}
+.hero .explore-cta:hover{transform:translateY(-3px);box-shadow:0 18px 30px #0f172a30}
+.section-categories{display:flex;gap:9px;overflow:auto;padding:2px 0 12px;margin:0 0 24px;scrollbar-width:thin}
+.section-categories .chip{white-space:nowrap;flex:none}
+.category-section{scroll-margin-top:100px;margin:28px 0 40px}
+.category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.category-heading h3{font-size:21px}.view-more{border:1px solid #fcd34d;background:#fffbeb;color:#92400e;border-radius:10px;padding:8px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.category-row{display:flex;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:3px 2px 15px;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+.category-empty{flex:1;min-width:240px;padding:24px 16px;border:1px dashed #cbd5e1;border-radius:14px;background:#f8fafc;color:#64748b;text-align:center}
+.category-row.expanded{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));overflow:visible;scroll-snap-type:none}
+.market-card{flex:0 0 clamp(220px,27vw,290px);scroll-snap-align:start;min-width:0;background:#fff;border:1px solid #e2e8f0;border-radius:17px;overflow:hidden;box-shadow:0 7px 22px #0f172a0c;transition:transform .2s,border-color .2s;direction:rtl}
+.market-card:hover{transform:translateY(-4px);border-color:#fbbf24}
+.market-card .cover{height:170px;background-color:#eff6ff;background-size:cover;background-position:center}
+.market-card .cover img{width:100%;height:100%;display:block;object-fit:cover}
+.market-card .card-body{padding:14px 16px 16px}.market-card h4{font-size:16px;line-height:1.6;min-height:50px;margin-bottom:8px}.market-card .price{color:#0f172a;font-size:18px}
+.provider-card{flex:0 0 clamp(230px,27vw,290px);scroll-snap-align:start;display:flex;align-items:center;gap:12px;min-height:112px;padding:16px;background:#fff;border:1px solid #fde68a;border-radius:16px;box-shadow:0 7px 22px #f59e0b12}
+.provider-avatar{width:52px;height:52px;flex:none;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#fef3c7;color:#92400e;font-weight:700}
+.provider-avatar img{width:100%;height:100%;object-fit:cover}.provider-info{min-width:0;flex:1}.provider-info strong{display:block;font-size:15px}.provider-info p{margin-top:3px;color:#64748b;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.provider-card button{flex:none;border:0;border-radius:9px;padding:9px 11px;background:#f59e0b;color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.provider-card button:hover{background:#d97706}.service-request-backdrop{position:fixed;inset:0;z-index:10020;background:#0f172a99;display:none;align-items:center;justify-content:center;padding:18px}.service-request-backdrop.open{display:flex}
+.service-request-dialog{width:min(500px,100%);padding:24px;background:#fff;border-radius:18px;box-shadow:0 25px 70px #02061744;direction:rtl}.service-request-dialog h2{margin-bottom:8px}.service-request-dialog p{color:#64748b;line-height:1.7;margin-bottom:16px}
+.service-request-dialog textarea{width:100%;min-height:140px;resize:vertical;padding:12px;border:1px solid #cbd5e1;border-radius:11px;font:inherit}.service-request-actions{display:flex;gap:9px;margin-top:14px}.service-request-actions button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer}.service-request-submit{background:#f59e0b;color:#fff}.service-request-cancel{background:#f1f5f9;color:#334155}
+.trust{background:#fff;color:#0f172a;padding:64px 20px;border-top:1px solid #e2e8f0;text-align:center}
+.trust h2{font-size:30px;margin-bottom:10px}.trust>p{color:#64748b}.steps{max-width:1140px;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:34px auto 0}
+.step{position:relative;min-height:235px;text-align:right;padding:22px 18px;background:linear-gradient(150deg,#fff,#f8fafc);border:1px solid #e2e8f0;border-radius:18px;color:#0f172a;box-shadow:0 10px 28px #0f172a0d;overflow:hidden;transition:transform .25s,border-color .25s}
+.step:hover{transform:translateY(-6px);border-color:#fbbf24}.step b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff7ed;color:#b45309;font-size:15px;margin:0 0 14px;box-shadow:0 4px 12px #f59e0b1c}
+.step .step-icon{height:64px;width:74px;margin:0 0 10px;color:#0ea5e9;animation:khifa-float 3.4s ease-in-out infinite}.step:nth-child(2) .step-icon{animation-delay:.25s}.step:nth-child(3) .step-icon{animation-delay:.5s}.step:nth-child(4) .step-icon{animation-delay:.75s}
+.step h3{font-size:17px;margin:0 0 7px}.step p{font-size:13px;line-height:1.8;color:#64748b}.step::after{content:"";position:absolute;width:100px;height:100px;left:-45px;top:-48px;border-radius:50%;background:#fde68a33;filter:blur(5px)}
+@keyframes khifa-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.mobile-nav [data-buyer-nav][hidden]{display:none}
+@media(max-width:850px){.hero{min-height:400px}.nav{gap:10px}.navlinks{gap:12px;font-size:12px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.hero{min-height:390px;padding:50px 8px 100px}.hero h1{font-size:34px}.hero p{font-size:14px;max-width:300px}.hero .explore-cta{left:5%;bottom:22px;padding:11px 15px;font-size:13px}.nav{height:66px;grid-template-columns:minmax(0,1fr) auto;gap:7px}.logo{font-size:21px}.navlinks{display:none}.nav-auth{grid-column:2;gap:7px}.nav-icon{width:38px;height:38px}.nav-type>button{padding:8px 9px;font-size:12px}.nav-auth>.btn{display:none}.nav-avatar{width:34px;height:34px}.search-panel{left:auto;right:0}.section-categories{margin-bottom:16px}.category-heading h3{font-size:18px}.market-card{flex-basis:77vw}.category-row.expanded{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.step{min-height:0}.provider-card{flex-basis:84vw}.trust{padding:48px 14px}}
+@media(prefers-reduced-motion:reduce){.step .step-icon,.step,.hero .explore-cta{animation:none;transition:none}}
+</style>
 </head>
 <body>
 
@@ -230,11 +290,24 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
   <a class="logo" href="/"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
   <nav class="navlinks" aria-label="التنقل العلوي">
    <a href="/#projects">استكشف المشاريع</a>
-   <a href="/buyer-dashboard">حساب المشتري</a>
+   <a href="/buyer-dashboard" data-buyer-nav>حساب المشتري</a>
    <a href="/#trust">معلومات الصفقات</a>
    <a href="/#trust">كيف تعمل المنصة؟</a>
   </nav>
   <div class="nav-auth">
+   <a class="nav-icon buyer-dashboard-icon" id="buyerDashboardIcon" data-buyer-nav href="/buyer-dashboard" aria-label="حساب المشتري" title="حساب المشتري" hidden>👤</a>
+   <div class="nav-search">
+    <button class="nav-icon" id="searchToggle" type="button" aria-label="فتح البحث" aria-expanded="false">🔍</button>
+    <form class="search-panel" id="navSearchPanel" hidden>
+     <input id="search" type="search" placeholder="ابحث عن مشروع رقمي…" aria-label="ابحث عن مشروع رقمي">
+     <button type="submit">بحث</button>
+    </form>
+   </div>
+   <div class="type-menu nav-type">
+    <button id="typeMenuToggle" type="button" aria-expanded="false">النوع⌄</button>
+    <nav class="category-menu" id="typeMenu" aria-label="أنواع المشاريع" hidden></nav>
+   </div>
+   <a class="nav-avatar" id="navAvatar" href="/profile" aria-label="ملفي الشخصي" title="ملفي الشخصي" hidden></a>
    <button class="btn dark" type="button" onclick="openKhifaAuth()">
     إنشاء حساب / دخول
    </button>
@@ -244,22 +317,10 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 
 <section class="hero">
  <div class="container">
-  <h1>مشروعك الرقمي القادم يبدأ من <span>خِفّة</span></h1>
+  <h1><span>مشروعك الرقمي القادم</span><span>يبدأ من خِفّة</span></h1>
   <p>اكتشف المشاريع الرقمية، اشترِ بأمان، وبع مشروعك بثقة.</p>
-
-  <div class="search">
-   <input id="search" placeholder="ابحث عن موقع أو تطبيق أو متجر إلكتروني...">
-   <button class="btn primary" onclick="filterProjects()">ابحث الآن</button>
-  </div>
-
-  <div class="categories">
-   <button class="chip active" data-filter="all">الكل</button>
-   <button class="chip" data-filter="store">متاجر إلكترونية</button>
-   <button class="chip" data-filter="website">مواقع إلكترونية</button>
-   <button class="chip" data-filter="app">تطبيقات</button>
-   <button class="chip" data-filter="saas">منصات رقمية</button>
-  </div>
  </div>
+ <a class="explore-cta" href="#projects">استكشف المشاريع <span aria-hidden="true">←</span></a>
 </section>
 
 <main class="container">
@@ -271,12 +332,8 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 </a>
  </div>
 
- <div class="filters">
-  <button class="chip active" id="allProjects">جميع المشاريع</button>
-  <button class="chip" id="verifiedOnly">✓ موثّق فقط</button>
- </div>
-
- <div class="project-grid" id="projectGrid"></div>
+ <nav class="section-categories" id="categoryChips" aria-label="تصنيفات المشاريع"></nav>
+ <div id="categorySections"></div>
  <div class="empty" id="empty">لا توجد مشاريع تطابق بحثك.</div>
 </section>
 </main>
@@ -284,14 +341,8 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 <section class="trust" id="trust">
  <div class="container">
   <h2>خطوات الصفقة</h2>
-  <p>راجع تفاصيل الإعلان واتفق مع البائع على الأصول وشروط النقل. لا تقدم خِفّة حالياً حجزاً أو تحويلاً للأموال.</p>
-
-  <div class="steps">
-   <div class="step"><b>01</b><h3>راجع الإعلان</h3><p>اقرأ معلومات المشروع واسأل عن التفاصيل التي تحتاجها.</p></div>
-   <div class="step"><b>02</b><h3>أرسل عرضك</h3><p>قدّم عرض شراء من حساب المشتري وتابع رد البائع.</p></div>
-   <div class="step"><b>03</b><h3>اتفقا على الشروط</h3><p>حددا الأصول المنقولة وخطوات النقل كتابةً.</p></div>
-   <div class="step"><b>04</b><h3>أتما النقل</h3><p>تحقق من استلام الأصول وفق ما اتفقتما عليه خارج المنصة.</p></div>
-  </div>
+  <p id="stepsLead">تصفح المشاريع واختر طريقة المشاركة التي تناسبك.</p>
+  <div class="steps" id="dealSteps"></div>
  </div>
 </section>
 
@@ -305,7 +356,7 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
  <a href="#projects"><span>⌕</span>استكشف</a>
  <a href="/add-project"><span>＋</span>أضف مشروعاً</a>
  <a href="#"><span>✉</span>كيف تعمل المنصة</a>
- <a href="/buyer-dashboard"><span>▣</span>عروضي ومفضلتي</a>
+ <a href="/buyer-dashboard" data-buyer-nav><span>▣</span>عروضي ومفضلتي</a>
 </nav>
 
 <script type="module" src="assets/js/marketplace.js"></script>

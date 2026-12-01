@@ -1,6 +1,6 @@
 import { mountSharedUI } from './auth-ui.js';
 import { escapeHtml, formatMoney, projectTypeNames } from './core.js';
-import { PROJECT_IMAGES_BUCKET, supabase } from './supabase.js';
+import { AVATAR_BUCKET, PROJECT_IMAGES_BUCKET, supabase } from './supabase.js';
 
 void (async () => {
 const context = await mountSharedUI({ requiredRole: 'buyer' });
@@ -11,6 +11,14 @@ const favoritePanel = $('favoritesList');
 const offersPanel = $('offersList');
 let favorites = [];
 let offers = [];
+const buyerAvatar = $('buyerTopAvatar');
+const buyerAvatarPath = context.profile?.avatar_url;
+const buyerAvatarUrl = buyerAvatarPath
+  ? (/^https?:\/\//i.test(buyerAvatarPath) ? buyerAvatarPath : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(buyerAvatarPath).data.publicUrl)
+  : '';
+if (buyerAvatar) buyerAvatar.innerHTML = buyerAvatarUrl
+  ? `<img src="${escapeHtml(buyerAvatarUrl)}" alt="">`
+  : escapeHtml((context.profile?.display_name || 'خ').trim().charAt(0) || 'خ');
 
 function imageMarkup(project) {
   const path = project?.project_images?.[0]?.storage_path;
@@ -41,7 +49,7 @@ function renderOffers() {
     return;
   }
   const labels = { pending: 'بانتظار الرد', accepted: 'مقبول', rejected: 'مرفوض', withdrawn: 'مسحوب' };
-  offersPanel.innerHTML = offers.map((offer) => `<article class="item"><div><h3>${escapeHtml(offer.projects?.title || 'إعلان لم يعد منشوراً')}</h3><p>عرضك: ${formatMoney(offer.price_amount, offer.currency)}<br>${escapeHtml(offer.message || 'بدون رسالة')}</p><span class="status">${labels[offer.status] || 'قيد المتابعة'}</span>${offer.status === 'accepted' ? `<div class="actions"><a class="btn primary" href="/conversation?offerId=${encodeURIComponent(offer.id)}">فتح المحادثة مع البائع</a></div>` : ''}</div><strong class="price">${new Date(offer.updated_at || offer.created_at).toLocaleDateString('ar-DZ')}<small>آخر تحديث</small></strong></article>`).join('');
+  offersPanel.innerHTML = offers.map((offer) => `<article class="item"><div><h3>${escapeHtml(offer.projects?.title || 'إعلان لم يعد منشوراً')}</h3><p>عرضك: ${formatMoney(offer.price_amount, offer.currency)}<br>${escapeHtml(offer.message || 'بدون رسالة')}</p><span class="status">${labels[offer.status] || 'قيد المتابعة'}</span>${['pending', 'accepted'].includes(offer.status) ? `<div class="actions"><a class="btn primary" href="/conversation?offerId=${encodeURIComponent(offer.id)}&amp;back=%2Fbuyer-dashboard">فتح المحادثة مع البائع</a></div>` : ''}</div><strong class="price">${new Date(offer.updated_at || offer.created_at).toLocaleDateString('ar-DZ')}<small>آخر تحديث</small></strong></article>`).join('');
 }
 
 async function removeFavorite(id) {

@@ -17,7 +17,7 @@ main{max-width:1040px;margin:38px auto;padding:0 20px}.intro{margin-bottom:22px}
 .identity h2{font-size:19px;margin:0 0 4px}.identity p{color:var(--muted);font-size:13px;margin:0 0 13px;overflow-wrap:anywhere}.role{display:inline-block;padding:6px 12px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:12px;font-weight:700}
 .quick{display:grid;gap:9px;margin-top:20px}.quick a{padding:11px 12px;text-decoration:none;color:var(--navy);border:1px solid var(--line);border-radius:10px}.quick a:hover{border-color:var(--blue);background:#f0f9ff}
 .form-head{font-size:19px;margin:0 0 5px}.hint{font-size:13px;color:var(--muted);margin:0 0 22px}.field{display:grid;gap:7px;margin-bottom:16px}.field label{font-size:14px;font-weight:600}
-.field input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;outline:none;background:white}.field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0ea5e91a}.field input:disabled{background:#f8fafc;color:#64748b}
+.field input,.field textarea{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;outline:none;background:white}.field textarea{min-height:92px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0ea5e91a}.field input:disabled{background:#f8fafc;color:#64748b}.avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}.field[hidden]{display:none!important}.counter{font-size:12px;color:var(--muted);text-align:left}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.primary{background:var(--blue);color:#fff}.light{background:#f1f5f9;color:var(--navy)}
 #status{font-size:13px;color:#047857;margin-top:12px;min-height:20px}.notice{font-size:12px;color:var(--muted);line-height:1.9;margin-top:18px;padding:12px;background:#f8fafc;border-radius:10px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
@@ -36,18 +36,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:30px}
 <main>
  <div class="intro"><h1>ملفي الشخصي</h1><p>راجع بيانات حسابك وحدّث معلوماتك الشخصية في منصة خِفّة.</p></div>
  <div class="layout">
-  <aside class="card identity"><div class="avatar" id="avatar">خ</div><h2 id="sideName">مستخدم خِفّة</h2><p id="sideEmail">—</p><span class="role" id="roleLabel">حساب مشتري</span><div class="quick" id="quickLinks"></div></aside>
+   <aside class="card identity"><div class="avatar" id="avatar">خ</div><h2 id="sideName">مستخدم خِفّة</h2><p id="sideEmail">—</p><p id="sideBio" hidden></p><span class="role" id="roleLabel">حساب مشتري</span><div class="quick" id="quickLinks"></div></aside>
   <section class="card">
-   <h2 class="form-head">المعلومات الشخصية</h2><p class="hint">يمكنك تعديل الاسم والبريد الإلكتروني المعروضين في ملفك.</p>
+    <h2 class="form-head">المعلومات الشخصية</h2><p class="hint">يمكنك تحديث صورة الحساب والاسم والبيانات الظاهرة للمستخدمين.</p>
    <form id="profileForm">
+    <div class="field"><label for="avatarFile">الصورة الشخصية</label><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp"><small class="hint">PNG أو JPG أو WebP، بحد أقصى 3MB.</small></div>
     <div class="field"><label for="fullName">الاسم الكامل</label><input id="fullName" maxlength="80" required autocomplete="name"></div>
+    <div class="field" id="bioField" hidden><label for="bio">وصف مختصر للبائع</label><textarea id="bio" maxlength="30" rows="2" placeholder="عرّف المشترين بنشاطك في 30 حرفاً"></textarea><span class="counter"><span id="bioCount">0</span>/30</span></div>
+    <label class="field" id="serviceProviderField" hidden style="display:flex;grid-template-columns:auto 1fr;align-items:center;gap:10px"><input id="isServiceProvider" type="checkbox" style="width:18px;height:18px"><span>إظهار حسابي كمقدم خدمة في قسم البرمجيات كخدمة</span></label>
     <div class="field"><label for="email">البريد الإلكتروني</label><input id="email" type="email" required autocomplete="email"></div>
     <div class="field"><label for="accountType">نوع الحساب</label><input id="accountType" disabled></div>
     <div class="field"><label for="createdAt">تاريخ إنشاء الحساب</label><input id="createdAt" disabled></div>
     <div class="actions"><button class="btn primary" type="submit">حفظ التغييرات</button><a class="btn light" href="/">العودة إلى التصفح</a></div>
     <div id="status" role="status" aria-live="polite"></div>
    </form>
-   <div class="notice">تنبيه: هذه نسخة تجريبية تحفظ بيانات الملف الشخصي في هذا المتصفح فقط. تعديل البريد هنا لا يغيّر بيانات تسجيل دخول حقيقية، ولا توجد حالياً خدمة تحقق من البريد أو كلمة المرور.</div>
+   <div class="notice">ستظهر صورة الحساب والوصف المختصر لمستخدمي السوق. يتطلب تغيير البريد تأكيد العنوان الجديد من الرسالة المرسلة إليك.</div>
   </section>
  </div>
 </main>

@@ -10,10 +10,14 @@ const form = $('listingForm');
 const statusBox = $('status');
 const imageInput = $('images');
 const imageNames = $('imageNames');
+const mainImageChoices = $('mainImageChoices');
 const query = new URLSearchParams(location.search);
 let projectId = query.get('id');
 let categories = [];
 const attachmentResults = new Map();
+const imagePreviewUrls = new Map();
+let existingImages = [];
+let selectedMainImage = '';
 
 function getNormalizedImageMime(file) {
   const mime = String(file?.type || '').toLowerCase();
@@ -32,6 +36,62 @@ function validateImageFile(file) {
     return `حجم الصورة "${file.name}" يجب أن يكون أكبر من 0 وألا يتجاوز 5MB.`;
   }
   return null;
+}
+
+function imagePreviewUrl(file) {
+  const key = fileFingerprint('image', file);
+  if (!imagePreviewUrls.has(key)) imagePreviewUrls.set(key, URL.createObjectURL(file));
+  return imagePreviewUrls.get(key);
+}
+
+function renderMainImageChoices() {
+  if (!mainImageChoices) return;
+  const selectedInDom = mainImageChoices.querySelector('input[name="projectMainImage"]:checked')?.value;
+  const files = [...(imageInput?.files || [])];
+  const available = [
+    ...existingImages.map((image) => `existing:${image.id}`),
+    ...files.map((file) => `file:${fileFingerprint('image', file)}`),
+  ];
+  selectedMainImage = selectedInDom || selectedMainImage;
+  if (!available.includes(selectedMainImage)) selectedMainImage = available[0] || '';
+  const existingMarkup = existingImages.map((image) => {
+    const { data } = supabase.storage.from(PROJECT_IMAGES_BUCKET).getPublicUrl(image.storage_path);
+    const value = `existing:${image.id}`;
+    const label = image.alt_text || `صورة ${image.id}`;
+    return `<label class="image-choice"><input type="radio" name="projectMainImage" value="${escapeHtml(value)}" ${selectedMainImage === value ? 'checked' : ''}><img src="${escapeHtml(data.publicUrl)}" alt=""><span>${escapeHtml(label)}${image.sort_order === 0 ? ' · الحالية' : ''}</span></label>`;
+  }).join('');
+  const filesMarkup = files.map((file) => {
+    const value = `file:${fileFingerprint('image', file)}`;
+    return `<label class="image-choice"><input type="radio" name="projectMainImage" value="${escapeHtml(value)}" ${selectedMainImage === value ? 'checked' : ''}><img src="${escapeHtml(imagePreviewUrl(file))}" alt=""><span>${escapeHtml(file.name)}</span></label>`;
+  }).join('');
+  mainImageChoices.innerHTML = existingMarkup + filesMarkup || '<p class="hint">اختر الصور أولاً لتحديد الصورة الرئيسية.</p>';
+}
+
+mainImageChoices?.addEventListener('change', (event) => {
+  if (event.target.matches('input[name="projectMainImage"]')) {
+    selectedMainImage = event.target.value;
+  }
+});
+
+async function setMainImage() {
+  const { data: images, error: readError } = await supabase.from('project_images')
+    .select('id,storage_path,sort_order').eq('project_id', projectId).order('sort_order');
+  if (readError) throw readError;
+  if (!images?.length) return;
+  let primaryId = selectedMainImage.startsWith('existing:') ? selectedMainImage.slice('existing:'.length) : null;
+  if (selectedMainImage.startsWith('file:')) {
+    const key = selectedMainImage.slice('file:'.length);
+    const uploaded = attachmentResults.get(key);
+    primaryId = images.find((image) => image.storage_path === uploaded?.path)?.id || null;
+  }
+  primaryId ||= existingImages[0]?.id || images[0].id;
+  const ordered = [images.find((image) => image.id === primaryId), ...images.filter((image) => image.id !== primaryId)].filter(Boolean);
+  for (const [sortOrder, image] of ordered.entries()) {
+    const { error } = await supabase.from('project_images').update({ sort_order: sortOrder }).eq('id', image.id).eq('project_id', projectId);
+    if (error) throw error;
+  }
+  existingImages = ordered.map((image, sort_order) => ({ ...image, sort_order }));
+  renderMainImageChoices();
 }
 
 function collectData() {
@@ -155,6 +215,7 @@ async function saveProject(forReview) {
       setStatus(`حُفظ المشروع كمسودة، لكن تعذر حفظ بعض المرفقات: ${uploadErrors.join('، ')}. أصلح الخطأ ثم أعد الإرسال.`, true);
       return;
     }
+    await setMainImage();
     if (forReview) {
       const { error: reviewError } = await supabase.rpc('khifa_submit_project_for_review', { p_project_id: projectId });
       if (reviewError) throw reviewError;
@@ -177,7 +238,7 @@ async function uploadAttachments(data, imageFiles) {
 
   const { data: existingImages, error: imageReadError } = await supabase
     .from('project_images')
-    .select('alt_text,sort_order')
+    .select('id,storage_path,alt_text,sort_order')
     .eq('project_id', projectId)
     .order('sort_order', { ascending: false });
   if (imageReadError) errors.push(`تعذر التحقق من الصور المحفوظة (${mapSupabaseError(imageReadError)})`);
@@ -190,7 +251,12 @@ async function uploadAttachments(data, imageFiles) {
     const labelText = `صورة ${data.name} - ${file.name}`.slice(0, 255);
     const key = fileFingerprint('image', file);
     const previous = attachmentResults.get(key);
-    if (previous?.state === 'linked' || existingImageLabels.has(labelText)) continue;
+    if (previous?.state === 'linked') continue;
+    if (existingImageLabels.has(labelText)) {
+      const existing = (existingImages || []).find((row) => row.alt_text === labelText);
+      if (existing) attachmentResults.set(key, { path: existing.storage_path, state: 'linked' });
+      continue;
+    }
 
     let path = previous?.path;
     if (!path) {
@@ -324,8 +390,22 @@ async function loadExistingProject() {
   $('age').value = data.project_age || '';
   $('income').value = data.income_source || '';
   $('reason').value = data.sale_reason || '';
+  await loadExistingImages();
   const heading = document.querySelector('.heading h1');
   if (heading) heading.textContent = 'تعديل بيانات المشروع';
+}
+
+async function loadExistingImages() {
+  if (!projectId) return;
+  const { data, error } = await supabase.from('project_images')
+    .select('id,storage_path,alt_text,sort_order').eq('project_id', projectId).order('sort_order');
+  if (error) {
+    setStatus(`تعذر تحميل صور المشروع المحفوظة: ${mapSupabaseError(error)}`, true);
+    return;
+  }
+  existingImages = data || [];
+  if (!selectedMainImage && existingImages[0]) selectedMainImage = `existing:${existingImages[0].id}`;
+  renderMainImageChoices();
 }
 
 imageInput?.addEventListener('change', () => {
@@ -344,6 +424,7 @@ imageInput?.addEventListener('change', () => {
     }
   }
   if (imageNames) imageNames.textContent = files.map((file) => file.name).join('، ');
+  renderMainImageChoices();
 });
 
 $('ownershipConfirm')?.removeAttribute('required');
@@ -361,4 +442,5 @@ window.submitProjectForReview = () => saveProject(true);
 document.getElementById('submitForReview')?.addEventListener('click', () => saveProject(true));
 await loadCategories();
 await loadExistingProject();
+if (!projectId) renderMainImageChoices();
 })();
