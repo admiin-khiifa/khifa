@@ -7,7 +7,9 @@ const searchInput = document.getElementById('search');
 const categorySections = document.getElementById('categorySections');
 const emptyBox = document.getElementById('empty');
 const searchToggle = document.getElementById('searchToggle');
-const searchPanel = document.getElementById('navSearchPanel');
+const searchForm = document.getElementById('searchForm');
+const searchDialog = document.getElementById('searchDialog');
+const searchDialogClose = document.getElementById('searchDialogClose');
 const typeToggle = document.getElementById('typeMenuToggle');
 const typeMenu = document.getElementById('typeMenu');
 const hero = document.getElementById('heroInteractiveContainer');
@@ -67,9 +69,10 @@ function projectImage(project) {
 }
 
 function renderProject(project) {
-  return `<a class="market-card" href="/project?id=${encodeURIComponent(project.id)}" aria-label="تفاصيل ${escapeHtml(project.title)}">
+  const price = formatMoney(project.price_amount, project.currency);
+  return `<a class="market-card" href="/project?id=${encodeURIComponent(project.id)}" aria-label="${escapeHtml(project.title)}، السعر ${escapeHtml(price)}">
     ${projectImage(project)}
-    <div class="card-body"><h4>${escapeHtml(project.title)}</h4><div class="price">${formatMoney(project.price_amount, project.currency)}</div></div>
+    <div class="card-body"><h3 class="project-title">${escapeHtml(project.title)}</h3><div class="price"><span class="price-label">السعر</span><strong class="price-value">${escapeHtml(price)}</strong></div></div>
   </a>`;
 }
 
@@ -435,16 +438,25 @@ async function load() {
 }
 
 searchInput?.addEventListener('input', render);
-searchToggle?.addEventListener('click', () => {
-  searchPanel.hidden = !searchPanel.hidden;
-  searchToggle.setAttribute('aria-expanded', String(!searchPanel.hidden));
-  if (!searchPanel.hidden) searchInput.focus();
-});
-searchPanel?.addEventListener('submit', (event) => {
+function openSearchDialog() {
+  if (!searchDialog) return;
+  searchDialog.hidden = false;
+  searchToggle?.setAttribute('aria-expanded', 'true');
+  searchInput?.focus();
+}
+function closeSearchDialog() {
+  if (!searchDialog) return;
+  searchDialog.hidden = true;
+  searchToggle?.setAttribute('aria-expanded', 'false');
+}
+searchToggle?.addEventListener('click', () => searchDialog?.hidden ? openSearchDialog() : closeSearchDialog());
+searchDialogClose?.addEventListener('click', closeSearchDialog);
+searchDialog?.addEventListener('click', (event) => { if (event.target === searchDialog) closeSearchDialog(); });
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeSearchDialog(); });
+searchForm?.addEventListener('submit', (event) => {
   event.preventDefault();
   render();
-  searchPanel.hidden = true;
-  searchToggle.setAttribute('aria-expanded', 'false');
+  closeSearchDialog();
   document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
 });
 function toggleTypeMenu() {
@@ -453,10 +465,7 @@ function toggleTypeMenu() {
 }
 typeToggle?.addEventListener('click', toggleTypeMenu);
 document.addEventListener('click', (event) => {
-  if (!event.target.closest('.nav-search')) {
-    searchPanel.hidden = true;
-    searchToggle?.setAttribute('aria-expanded', 'false');
-  }
+  if (!event.target.closest('.nav-search') && !event.target.closest('.search-dialog')) closeSearchDialog();
   if (!event.target.closest('.type-menu')) {
     typeMenu.hidden = true;
     typeToggle?.setAttribute('aria-expanded', 'false');
