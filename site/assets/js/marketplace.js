@@ -32,8 +32,8 @@ function renderProject(project) {
       <h3>${escapeHtml(project.title)}</h3>
       <p class="desc">${escapeHtml(project.description)}</p>
       <div class="metrics">
-        <div class="metric"><strong>${formatMoney(project.price_amount, project.currency)}</strong><small>السعر</small></div>
         <div class="metric"><strong>${project.monthly_profit == null ? 'غير محدد' : formatMoney(project.monthly_profit, project.currency)}</strong><small>الربح الشهري</small></div>
+        <div class="metric"><strong>${project.monthly_visits == null ? 'غير محدد' : Number(project.monthly_visits).toLocaleString('ar-DZ')}</strong><small>الزيارات الشهرية</small></div>
         <div class="metric"><strong>${project.project_age ? escapeHtml(project.project_age) : 'غير محدد'}</strong><small>عمر المشروع</small></div>
       </div>
       <div class="card-footer"><span class="price">${formatMoney(project.price_amount, project.currency)}</span><a class="btn dark" href="/project?id=${encodeURIComponent(project.id)}">التفاصيل</a></div>

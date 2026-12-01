@@ -101,7 +101,11 @@ align-items:center;margin-bottom:13px}
   border-radius:999px;padding:5px 10px;font-size:12px;
 }
 .card h3{font-size:18px;margin-bottom:7px}
-.desc{font-size:13px;color:var(--muted);line-height:1.8;height:46px}
+.desc{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;height:44px;margin:0;
+  font-size:13px;color:var(--muted);line-height:1.7;
+}
 .metrics{
   display:grid;grid-template-columns:repeat(3,1fr);
   gap:5px;background:#F1F5F9;padding:12px;
