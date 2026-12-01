@@ -4,7 +4,6 @@ import { AVATAR_BUCKET, PROJECT_IMAGES_BUCKET, supabase } from './supabase.js';
 
 const context = await mountSharedUI();
 const searchInput = document.getElementById('search');
-const categoryChips = document.getElementById('categoryChips');
 const categorySections = document.getElementById('categorySections');
 const emptyBox = document.getElementById('empty');
 const searchToggle = document.getElementById('searchToggle');
@@ -86,16 +85,6 @@ function render() {
     .map((item) => ({ ...item, category: categories.find((category) => category.slug === item.slug) }))
     .filter((item) => item.category);
   let visibleItems = 0;
-
-  categoryChips.innerHTML = orderedCategories.map(({ slug, name }) =>
-    `<a class="chip" href="#category-${slug}">${escapeHtml(name)}</a>`
-  ).join('');
-  categoryChips.querySelectorAll('a').forEach((link) => link.addEventListener('click', (event) => {
-    event.preventDefault();
-    if (searchInput.value) searchInput.value = '';
-    render();
-    document.getElementById(link.hash.slice(1))?.scrollIntoView({ behavior: 'smooth' });
-  }));
 
   categorySections.innerHTML = orderedCategories.map(({ slug, name, category }) => {
     const categoryProjects = projects.filter((project) => {

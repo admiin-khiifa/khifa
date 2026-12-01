@@ -36,7 +36,7 @@ function authMarkup() {
       <div class="khifa-user-state" id="khifaUserState"></div>
       <nav id="khifaDrawerLinks"></nav>
       <button id="khifaLogout" type="button" class="khifa-auth-secondary">تسجيل الخروج</button>
-      <div class="khifa-drawer-cta" id="khifaDrawerCta"><div style="font-size:28px">🚀</div><strong>اكتشف فرصاً رقمية</strong><p style="font-size:12px;color:#dbeafe;margin:8px 0 12px">ابدأ رحلتك في بيع وشراء المشاريع الرقمية</p><button id="khifaDrawerSignup" type="button">إنشاء حساب جديد</button></div>
+      <div class="khifa-drawer-cta" id="khifaDrawerCta"><strong>اكتشف فرصاً رقمية</strong><p style="font-size:12px;color:#dbeafe;margin:8px 0 12px">ابدأ رحلتك في بيع وشراء المشاريع الرقمية</p><button id="khifaDrawerSignup" type="button">إنشاء حساب جديد</button></div>
     </aside>
     <div class="khifa-auth-backdrop" id="khifaAuthBackdrop">
       <section class="khifa-auth" role="dialog" aria-modal="true" aria-labelledby="khifaAuthTitle">
@@ -147,8 +147,6 @@ function renderNavigation(context) {
     link.hidden = role === 'seller';
     link.style.display = role === 'seller' ? 'none' : '';
   });
-  const buyerIcon = document.getElementById('buyerDashboardIcon');
-  if (buyerIcon) buyerIcon.hidden = role !== 'buyer';
   const avatar = document.getElementById('navAvatar');
   if (avatar) {
     avatar.hidden = !context;
@@ -180,13 +178,20 @@ function renderNavigation(context) {
   });
   const state = document.getElementById('khifaUserState');
   if (!context) {
-    state.innerHTML = 'أهلاً بك 👋<br><strong>مستخدم ضيف</strong>';
+    state.innerHTML = '<span class="khifa-user-avatar" aria-hidden="true">خ</span><span class="khifa-user-details"><strong>مستخدم ضيف</strong><small>تصفح المنصة كضيف</small></span>';
   } else {
     const name = escapeHtml(context.profile?.display_name || context.user.email || 'مستخدم خِفّة');
     const roleLabel = context.adminRole
       ? `إدارة خِفّة · ${escapeHtml(context.adminRole)}`
       : context.profile?.account_type === 'seller' ? 'حساب بائع' : 'حساب مشتري';
-    state.innerHTML = `مرحباً ${name} 👋<br><strong>${roleLabel}</strong>`;
+    const avatarPath = context.profile?.avatar_url;
+    const avatarUrl = avatarPath
+      ? (/^https?:\/\//i.test(avatarPath) ? avatarPath : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(avatarPath).data.publicUrl)
+      : '';
+    const avatarContent = avatarUrl
+      ? `<img src="${escapeHtml(avatarUrl)}" alt="">`
+      : escapeHtml((context.profile?.display_name || context.user.email || 'خ').trim().charAt(0) || 'خ');
+    state.innerHTML = `<span class="khifa-user-avatar" aria-hidden="true">${avatarContent}</span><span class="khifa-user-details"><strong>${name}</strong><small>${roleLabel}</small></span>`;
   }
   document.getElementById('khifaLogout').hidden = !context;
   document.getElementById('khifaDrawerCta').hidden = Boolean(context);
