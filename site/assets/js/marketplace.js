@@ -47,6 +47,34 @@ let projects = [];
 let categories = [];
 let serviceProviders = [];
 let serviceRequestTarget = null;
+let scrollRevealObserver = null;
+const observedRevealNodes = new WeakSet();
+
+function observeScrollReveals(root = document) {
+  if (!scrollRevealObserver || !root) return;
+  const nodes = [];
+  if (root instanceof Element && root.matches('[data-reveal]')) nodes.push(root);
+  nodes.push(...root.querySelectorAll('[data-reveal]'));
+  nodes.forEach((node, index) => {
+    if (observedRevealNodes.has(node)) return;
+    observedRevealNodes.add(node);
+    node.style.setProperty('--reveal-delay', `${Math.min(index, 5) * 45}ms`);
+    scrollRevealObserver.observe(node);
+  });
+}
+
+function initScrollReveals() {
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  scrollRevealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
+  document.documentElement.classList.add('khifa-reveal-ready');
+  observeScrollReveals();
+}
 
 function currentSteps() {
   return context?.profile?.account_type === 'seller' ? SELLER_STEPS : BUYER_STEPS;
@@ -107,11 +135,12 @@ function render() {
     const rowContent = itemCount
       ? `${categoryProjects.map(renderProject).join('')}${providers.map(renderProvider).join('')}`
       : '<p class="category-empty">لا توجد مشاريع منشورة في هذا التصنيف حالياً.</p>';
-    return `<section class="category-section" id="category-${slug}" data-category-section="${slug}">
+    return `<section class="category-section" id="category-${slug}" data-category-section="${slug}" data-reveal>
       <div class="category-heading"><h3>${escapeHtml(name)}</h3><button class="view-more" type="button" data-view-more="${slug}" aria-expanded="false" ${itemCount ? '' : 'disabled'}>عرض المزيد</button></div>
       <div class="category-row" data-category-row="${slug}">${rowContent}</div>
     </section>`;
   }).join('');
+  observeScrollReveals(categorySections);
 
   categorySections.querySelectorAll('[data-view-more]').forEach((button) => button.addEventListener('click', () => {
     const row = categorySections.querySelector(`[data-category-row="${CSS.escape(button.dataset.viewMore)}"]`);
@@ -438,6 +467,13 @@ async function load() {
 }
 
 searchInput?.addEventListener('input', render);
+categorySections?.addEventListener('wheel', (event) => {
+  const row = event.target.closest('.category-row:not(.expanded)');
+  if (!row || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || row.scrollWidth <= row.clientWidth) return;
+  const previous = row.scrollLeft;
+  row.scrollLeft -= event.deltaY;
+  if (row.scrollLeft !== previous) event.preventDefault();
+}, { passive: false });
 function openSearchDialog() {
   if (!searchDialog) return;
   searchDialog.hidden = false;
@@ -474,6 +510,7 @@ document.addEventListener('click', (event) => {
 window.filterProjects = render;
 
 setSteps();
+initScrollReveals();
 mountServiceRequestDialog();
 mountHowDialog();
 initHeroInteractiveBackground();

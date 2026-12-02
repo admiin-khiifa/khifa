@@ -30,3 +30,91 @@
 .khifa-page-status{margin:14px 0;padding:12px 15px;border-radius:12px;background:#eff6ff;color:#075985;line-height:1.8;font-size:14px}
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 @media(max-width:600px){.khifa-role-grid{grid-template-columns:1fr}.khifa-menu-btn{top:10px;right:10px;width:42px;height:42px}.khifa-auth{padding:22px 17px}.khifa-guest-strip{left:8px;right:8px;justify-content:center}body:has(.mobile-nav) .khifa-guest-strip{bottom:82px}}
+
+/* Khifa's shared visual system for every page outside the bespoke home layout. */
+:root{
+  color-scheme:light;
+  --khifa-ink:#0B0F19;
+  --khifa-blue:#2563EB;
+  --khifa-blue-dark:#1D4ED8;
+  --khifa-surface:#F3F5F9;
+  --khifa-hover:#EAEDF4;
+  --khifa-muted:#525B70;
+  --khifa-border:#F3F5F9;
+  --khifa-shadow:0 12px 32px rgba(11,15,25,.06);
+  --primary:#2563EB;--accent:#2563EB;--blue:#2563EB;--green:#2563EB;--success:#2563EB;
+  --navy:#0B0F19;--bg:#FFFFFF;--gray:#525B70;--muted:#525B70;--border:#F3F5F9;--line:#F3F5F9;
+}
+body:not(.khifa-home){background:#FFFFFF!important;color:#0B0F19!important;font-family:"IBM Plex Sans Arabic","Cairo",Tahoma,Arial,sans-serif!important}
+body:not(.khifa-home) header,body:not(.khifa-home) .topbar,body:not(.khifa-home) .top{
+  background:rgba(255,255,255,.94)!important;border-bottom:1px solid #F3F5F9!important;
+  box-shadow:0 8px 26px rgba(11,15,25,.045)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)
+}
+body:not(.khifa-home) .brand,body:not(.khifa-home) .logo{color:#0B0F19!important;font-weight:800!important;letter-spacing:-.35px}
+body:not(.khifa-home) .brand span,body:not(.khifa-home) .logo span{color:#2563EB!important}
+body:not(.khifa-home) h1,body:not(.khifa-home) h2,body:not(.khifa-home) h3{color:#0B0F19}
+body:not(.khifa-home) .head p,body:not(.khifa-home) .sub,body:not(.khifa-home) .muted,
+body:not(.khifa-home) .hint,body:not(.khifa-home) .note,body:not(.khifa-home) .intro p{color:#525B70}
+body:not(.khifa-home) .card,body:not(.khifa-home) .panel,body:not(.khifa-home) .section,
+body:not(.khifa-home) .stat,body:not(.khifa-home) .stat-card,body:not(.khifa-home) .form-card,
+body:not(.khifa-home) .identity,body:not(.khifa-home) .reset-card{
+  background:#FFFFFF;border:1px solid #F3F5F9;border-radius:22px;box-shadow:var(--khifa-shadow)
+}
+body:not(.khifa-home) .item,body:not(.khifa-home) .project,body:not(.khifa-home) .offer,
+body:not(.khifa-home) .quick a,body:not(.khifa-home) .admin-tab,body:not(.khifa-home) .tab{
+  border-color:#F3F5F9;border-radius:16px
+}
+body:not(.khifa-home) .item:hover,body:not(.khifa-home) .project:hover,body:not(.khifa-home) .offer:hover,
+body:not(.khifa-home) .quick a:hover{background:#F3F5F9;border-color:#2563EB}
+body:not(.khifa-home) button,body:not(.khifa-home) .btn{font-family:inherit;transition:background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+body:not(.khifa-home) .btn.primary,body:not(.khifa-home) button.primary,body:not(.khifa-home) .khifa-auth-submit,
+body:not(.khifa-home) .composer button,body:not(.khifa-home) .back,body:not(.khifa-home) .offer-actions .accept{
+  background:#2563EB!important;border-color:#2563EB!important;color:#FFFFFF!important
+}
+body:not(.khifa-home) .btn.primary:hover,body:not(.khifa-home) button.primary:hover,
+body:not(.khifa-home) .khifa-auth-submit:hover,body:not(.khifa-home) .composer button:hover,
+body:not(.khifa-home) .back:hover{background:#1D4ED8!important;border-color:#1D4ED8!important;transform:translateY(-1px)}
+body:not(.khifa-home) .btn.light,body:not(.khifa-home) .btn.secondary,body:not(.khifa-home) .tab,
+body:not(.khifa-home) .khifa-auth-secondary,body:not(.khifa-home) .khifa-auth-close,
+body:not(.khifa-home) .khifa-close{background:#F3F5F9!important;border-color:#F3F5F9!important;color:#0B0F19!important}
+body:not(.khifa-home) .btn.light:hover,body:not(.khifa-home) .btn.secondary:hover,
+body:not(.khifa-home) .tab:hover,body:not(.khifa-home) .khifa-auth-secondary:hover{background:#EAEDF4!important}
+body:not(.khifa-home) .tab.active,body:not(.khifa-home) .admin-tab.active,
+body:not(.khifa-home) .nav-link.active{background:#2563EB!important;border-color:#2563EB!important;color:#FFFFFF!important}
+body:not(.khifa-home) input,body:not(.khifa-home) select,body:not(.khifa-home) textarea{
+  border-color:#F3F5F9;background:#FFFFFF;color:#0B0F19;font:inherit
+}
+body:not(.khifa-home) input:focus,body:not(.khifa-home) select:focus,body:not(.khifa-home) textarea:focus{
+  border-color:#2563EB;outline:0;box-shadow:0 0 0 3px rgba(37,99,235,.12)
+}
+body:not(.khifa-home) input:disabled{background:#F3F5F9;color:#525B70}
+body:not(.khifa-home) .notice,body:not(.khifa-home) .status,body:not(.khifa-home) .message,
+body:not(.khifa-home) .role,body:not(.khifa-home) .tag,body:not(.khifa-home) .badge{
+  background:#F3F5F9;color:#0B0F19;border-color:#F3F5F9
+}
+body:not(.khifa-home) .status[data-error="true"],body:not(.khifa-home) [data-error="true"]{color:#1D4ED8}
+body:not(.khifa-home) .avatar,body:not(.khifa-home) .buyer-avatar,body:not(.khifa-home) .provider-avatar,
+body:not(.khifa-home) .nav-avatar,body:not(.khifa-home) .khifa-user-avatar{background:#F3F5F9;color:#2563EB;border-color:#2563EB}
+body:not(.khifa-home) .message.mine{background:#EAEDF4;color:#0B0F19}
+body:not(.khifa-home) .messages,body:not(.khifa-home) .table-wrap{border-color:#F3F5F9}
+body:not(.khifa-home) th{color:#525B70;border-color:#F3F5F9}
+body:not(.khifa-home) td{border-color:#F3F5F9}
+body:not(.khifa-home) .upload{border-color:#F3F5F9;background:#F3F5F9;color:#525B70}
+body:not(.khifa-home) .upload:hover{border-color:#2563EB;background:#EAEDF4}
+body:not(.khifa-home) .files,body:not(.khifa-home) #status{color:#1D4ED8}
+body:not(.khifa-home) a:focus-visible,body:not(.khifa-home) button:focus-visible,
+body:not(.khifa-home) input:focus-visible,body:not(.khifa-home) select:focus-visible,
+body:not(.khifa-home) textarea:focus-visible{outline:3px solid rgba(37,99,235,.28);outline-offset:2px}
+body:not(.khifa-home) .khifa-menu-btn{border-color:#F3F5F9;background:#FFFFFF;color:#0B0F19;box-shadow:var(--khifa-shadow)}
+body:not(.khifa-home) .khifa-drawer{background:#0B0F19}
+body:not(.khifa-home) .khifa-drawer nav a:hover,body:not(.khifa-home) .khifa-drawer nav a[aria-current="page"]{background:#2563EB;color:#FFFFFF}
+body:not(.khifa-home) .khifa-drawer-cta{background:#F3F5F9;color:#0B0F19}
+body:not(.khifa-home) .khifa-drawer-cta p{color:#525B70!important}
+body:not(.khifa-home) .khifa-drawer-cta button,body:not(.khifa-home) .khifa-drawer .khifa-register{background:#2563EB!important;color:#FFFFFF!important}
+body:not(.khifa-home) .khifa-brand span{color:#2563EB}
+body:not(.khifa-home) .khifa-page-status{background:#F3F5F9;color:#525B70}
+@media(max-width:700px){
+  body:not(.khifa-home) main{margin-top:20px!important}
+  body:not(.khifa-home) .card,body:not(.khifa-home) .panel,body:not(.khifa-home) .section{border-radius:18px;padding:18px}
+  body:not(.khifa-home) .stat,body:not(.khifa-home) .stat-card{border-radius:18px;padding:17px}
+}
