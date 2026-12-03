@@ -436,178 +436,97 @@ button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{bord
 .dashboard-tab{border:1px solid #e2e8f0;background:#fff;color:#475569;border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
 .dashboard-tab:hover,.dashboard-tab.active{border-color:#7dd3fc;background:#eff6ff;color:#0369a1}
 .dashboard-tab.active{box-shadow:inset 0 -3px 0 #0ea5e9}
-.offer .conversation-link{display:inline-flex;margin-top:10px;padding:9px 13px;border-radius:9px;background:#0ea5e9;color:white;font-size:13px;font-weight:700}
+ .offer .conversation-link{display:inline-flex;margin-top:10px;padding:10px 15px;border-radius:999px;background:#2563eb;color:white;font-size:13px;font-weight:800}
 .service-request{padding:15px 0;border-bottom:1px solid #e2e8f0}.service-request:last-child{border-bottom:0}.service-request p{margin-top:5px;color:#64748b;font-size:13px;line-height:1.8;white-space:pre-wrap}
 .avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
-.offer-main{display:flex;align-items:flex-start;gap:11px}.offer-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;object-fit:cover;background:#e0f2fe;color:#0369a1;font-weight:700}
+ .offer-main{display:flex;align-items:flex-start;gap:11px}.offer-avatar{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:50%;object-fit:cover;background:#f3f5f9;color:#2563eb;font-weight:800}
 </style>
 </head>
 
-<body>
-
-<header class="topbar">
-    <a href="/" class="logo"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a>
-
-    <div class="top-actions">
-        <a href="/">العودة للمتجر</a>
-        <a href="/profile" class="avatar" id="sellerTopAvatar" aria-label="ملفي الشخصي">خ</a>
+<body class="dashboard-page seller-dashboard-page">
+<div class="dashboard-shell seller-dashboard-shell">
+  <div class="dashboard-backdrop" id="sellerSidebarBackdrop"></div>
+  <aside class="dashboard-sidebar" id="sellerSidebar" aria-label="قائمة حساب البائع">
+    <div class="dashboard-sidebar-top">
+      <div class="dashboard-sidebar-brand">
+        <a href="/" aria-label="خِفّة، السوق"><span>.Khifa</span> خِفّة</a>
+        <span class="dashboard-role-badge">حساب بائع</span>
+        <button class="dashboard-sidebar-close" id="sellerSidebarClose" type="button" aria-label="إغلاق القائمة">×</button>
+      </div>
+      <a class="dashboard-profile-card" href="/profile" data-close-sidebar>
+        <span class="dashboard-profile-avatar" id="sidebarSellerAvatar">خ</span>
+        <span class="dashboard-profile-copy"><strong id="sidebarSellerName">مستخدم خِفّة</strong><small id="sidebarSellerBio">الملف الشخصي</small></span>
+      </a>
+      <nav class="dashboard-nav" aria-label="تنقل لوحة البائع">
+        <button class="dashboard-nav-link dashboard-tab active" type="button" data-dashboard-section="overview"><span class="dashboard-nav-label"><span aria-hidden="true">▦</span>نظرة عامة</span></button>
+        <button class="dashboard-nav-link dashboard-tab" type="button" data-dashboard-section="projects"><span class="dashboard-nav-label"><span aria-hidden="true">▤</span>مشاريعي</span><span class="dashboard-nav-badge" id="navBadgeProjects">0</span></button>
+        <button class="dashboard-nav-link dashboard-tab" type="button" data-dashboard-section="offers"><span class="dashboard-nav-label"><span aria-hidden="true">◷</span>عروض الشراء</span><span class="dashboard-nav-badge" id="navBadgeOffers">0</span></button>
+        <button class="dashboard-nav-link dashboard-tab" type="button" data-dashboard-section="sales"><span class="dashboard-nav-label"><span aria-hidden="true">✓</span>المبيعات المكتملة</span><span class="dashboard-nav-badge" id="navBadgeSales">0</span></button>
+        <button class="dashboard-nav-link dashboard-tab" type="button" data-dashboard-section="services"><span class="dashboard-nav-label"><span aria-hidden="true">⌘</span>طلبات الخدمات</span><span class="dashboard-nav-badge" id="navBadgeServices">0</span></button>
+        <button class="dashboard-nav-link dashboard-tab" type="button" data-dashboard-section="account"><span class="dashboard-nav-label"><span aria-hidden="true">◉</span>الملف الشخصي</span></button>
+      </nav>
     </div>
-</header>
+    <div class="dashboard-sidebar-footer">
+      <a class="btn primary" href="/add-project" data-close-sidebar>＋ إضافة مشروع</a>
+      <button class="btn light" type="button" data-dashboard-logout>تسجيل الخروج</button>
+    </div>
+  </aside>
 
-<div class="dashboard-title"><h1>لوحة التحكم</h1><p>تابع مشاريعك وعروض المشترين ومبيعاتك المكتملة.</p></div>
-<nav class="dashboard-tabs" aria-label="تبويبات لوحة البائع">
-    <button class="dashboard-tab" type="button" data-dashboard-section="projects">مشاريعي</button>
-    <button class="dashboard-tab" type="button" data-dashboard-section="offers">عروض الشراء</button>
-    <button class="dashboard-tab" type="button" data-dashboard-section="sales">المبيعات المكتملة</button>
-</nav>
+  <div class="dashboard-main">
+    <header class="topbar dashboard-page-header">
+      <div class="dashboard-header-main">
+        <button class="dashboard-mobile-toggle" id="sellerSidebarOpen" type="button" aria-label="فتح القائمة" aria-controls="sellerSidebar" aria-expanded="false">☰</button>
+        <button class="btn light" id="dashboardBackBtn" type="button" onclick="goBackInsideDashboard()" hidden>عودة</button>
+        <div><h1 id="topHeaderTitle">لوحة التحكم</h1><p id="topHeaderSubtitle">مشاريعك وعروض المشترين والمبيعات المكتملة</p></div>
+      </div>
+      <div class="top-actions"><a href="/">العودة للسوق</a><a href="/profile" class="avatar" id="sellerTopAvatar" aria-label="ملفي الشخصي">خ</a></div>
+    </header>
 
-<div class="layout">
+    <main class="dashboard-content">
+      <section id="overview" class="dashboard-tab-section">
+        <div class="dashboard-stats">
+          <article class="stat-card dashboard-stat-card dashboard-cutout"><p>مشاريعي</p><h2 id="totalProjects">0</h2><small>المشاريع غير المؤرشفة</small></article>
+          <article class="stat-card dashboard-stat-card dashboard-cutout"><p>المشاهدات</p><h2>غير متاح</h2><small>لا تتوفر إحصاءات زيارات حالياً</small></article>
+          <article class="stat-card dashboard-stat-card dashboard-cutout"><p>عروض الشراء</p><h2 id="offersCount">0</h2><small>عروض واردة من المشترين</small></article>
+          <article class="stat-card dashboard-stat-card dashboard-cutout"><p>المبيعات المكتملة</p><h2 id="soldCount">0</h2><small>المشاريع المسجلة كمباعة</small></article>
+        </div>
+        <div class="section dashboard-panel">
+          <div class="section-header dashboard-panel-heading"><h2>أحدث مشاريعي</h2><button class="small-btn" type="button" onclick="showSection('projects')">عرض الكل</button></div>
+          <div id="latestProjects"></div>
+        </div>
+        <div class="section dashboard-panel">
+          <div class="section-header dashboard-panel-heading"><h2>أحدث عروض الشراء</h2><button class="small-btn" type="button" onclick="showSection('offers')">عرض الكل</button></div>
+          <div id="latestOffers"></div>
+        </div>
+      </section>
 
-    <aside class="sidebar">
-        <h3>القائمة الرئيسية</h3>
+      <section id="projects" class="dashboard-tab-section hidden">
+        <div class="section dashboard-panel">
+          <div class="section-header dashboard-panel-heading"><div><h2>مشاريعي</h2><p>إدارة الإعلانات ومتابعة حالة المراجعة والنشر.</p></div><a href="/add-project" class="btn primary">＋ مشروع جديد</a></div>
+          <div id="projectList"></div>
+        </div>
+      </section>
 
-        <a href="#overview" class="nav-link active" onclick="showSection('overview', this)">📊 نظرة عامة</a>
-        <a href="#projects" class="nav-link" onclick="showSection('projects', this)">📁 مشاريعي</a>
-        <a href="#offers" class="nav-link" onclick="showSection('offers', this)">💰 عروض الشراء</a>
-        <a href="#account" class="nav-link" onclick="showSection('account', this)">👤 حسابي</a>
-    </aside>
+      <section id="offers" class="dashboard-tab-section hidden">
+        <div class="section dashboard-panel"><div class="section-header dashboard-panel-heading"><div><h2>عروض الشراء</h2><p>راجع عروض المشترين وتواصل معهم مباشرة.</p></div></div><div id="offersList"></div></div>
+      </section>
 
-    <main>
+      <section id="sales" class="dashboard-tab-section hidden">
+        <div class="section dashboard-panel"><div class="section-header dashboard-panel-heading"><div><h2>المبيعات المكتملة</h2><p>المشاريع التي سجلت حالتها كمباعة.</p></div></div><div id="salesList"></div></div>
+      </section>
 
-        <section id="overview">
-            <div class="welcome">
-                <div>
-                    <h1>نظرة عامة</h1>
-                    <p>تابع مشاريعك وعروض المشترين من مكان واحد.</p>
-                </div>
+      <section id="services" class="dashboard-tab-section hidden">
+        <div class="section dashboard-panel"><div class="section-header dashboard-panel-heading"><div><h2>طلبات الخدمات</h2><p>طلبات المشترين المرسلة إلى حسابك كمقدم خدمة.</p></div></div><div id="serviceRequestsList"></div></div>
+      </section>
 
-                <a href="/add-project" class="btn primary">
-                    + أضف مشروعاً
-                </a>
-            </div>
-
-            <div class="stats">
-                <div class="stat-card">
-                    <p>مشاريعي</p>
-                    <h2 id="totalProjects">0</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>إجمالي المشاهدات</p>
-                    <h2>1,250</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>عروض الشراء</p>
-                    <h2 id="offersCount">2</h2>
-                </div>
-
-                <div class="stat-card">
-                    <p>المبيعات المكتملة</p>
-                    <h2>1</h2>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-header">
-                    <h2>أحدث مشاريعي</h2>
-                    <button class="small-btn" onclick="showSection('projects')">عرض الكل</button>
-                </div>
-
-                <div id="latestProjects"></div>
-            </div>
-
-            <div class="section">
-                <div class="section-header">
-                    <h2>أحدث عروض الشراء</h2>
-                    <button class="small-btn" onclick="showSection('offers')">عرض الكل</button>
-                </div>
-
-                <div class="offer">
-                    <div>
-                        <h3>متجر إلكتروني للعطور</h3>
-                        <p>عرض من المشتري: أحمد</p>
-                    </div>
-                    <div>
-                        <div class="offer-price">400,000 دج</div>
-                        <div class="offer-actions">
-                            <button class="btn accept" onclick="handleOffer(this, 'قبول')">قبول</button>
-                            <button class="btn reject" onclick="handleOffer(this, 'رفض')">رفض</button>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="offer">
-                    <div>
-                        <h3>موقع للخدمات الرقمية</h3>
-                        <p>عرض من المشتري: محمد</p>
-                    </div>
-                    <div>
-                        <div class="offer-price">160,000 دج</div>
-                        <div class="offer-actions">
-                            <button class="btn accept" onclick="handleOffer(this, 'قبول')">قبول</button>
-                            <button class="btn reject" onclick="handleOffer(this, 'رفض')">رفض</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="projects" class="hidden">
-            <div class="section">
-                <div class="section-header">
-                    <h2>إدارة مشاريعي</h2>
-                    <a href="/add-project" class="btn primary">+ مشروع جديد</a>
-                </div>
-
-                <div id="projectList"></div>
-            </div>
-        </section>
-
-        <section id="offers" class="hidden">
-            <div class="section">
-                <div class="section-header">
-                    <h2>عروض الشراء</h2>
-                </div>
-
-                <div id="incomingServiceRequests"></div>
-            </div>
-        </section>
-
-        <section id="sales" class="hidden">
-            <div class="section">
-                <div class="section-header"><h2>المبيعات المكتملة</h2></div>
-                <div id="salesList"></div>
-            </div>
-        </section>
-
-        <section id="account" class="hidden">
-            <div class="section">
-                <h2>معلومات الحساب</h2>
-                <br>
-                <p>الاسم: مستخدم خِفّة</p>
-                <br>
-                <p>البريد الإلكتروني: user@example.com</p>
-                <br>
-                <p>حالة الحساب: غير موثق</p>
-                <br>
-                <button class="btn primary" onclick="alert('إعدادات الحساب ستضاف لاحقاً')">
-                    تعديل المعلومات
-                </button>
-            </div>
-        </section>
-
+      <section id="account" class="dashboard-tab-section hidden">
+        <div class="section dashboard-panel"><h2>الملف الشخصي</h2><p>إدارة الاسم والصورة والوصف المختصر وإظهار حسابك كمقدم خدمة.</p><a class="btn primary" href="/profile">تعديل الملف الشخصي</a></div>
+      </section>
     </main>
+  </div>
 </div>
 
-<footer>
-    © 2026 خِفّة | بيع وشراء المشاريع الرقمية بثقة وأمان
-</footer>
-
+<footer>© 2026 خِفّة | بيع وشراء المشاريع الرقمية بثقة وأمان</footer>
 <script type="module" src="assets/js/seller-dashboard.js"></script>
-
-
-
-
 </body>
 </html>

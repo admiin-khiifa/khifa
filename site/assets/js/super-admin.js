@@ -1,10 +1,12 @@
 import { mountSharedUI } from './auth-ui.js';
 import { $, escapeHtml, formatMoney, mapSupabaseError, projectTypeNames } from './core.js';
-import { PROJECT_VERIFICATION_BUCKET, supabase } from './supabase.js';
+import { PROJECT_IMAGES_BUCKET, PROJECT_VERIFICATION_BUCKET, supabase } from './supabase.js';
+import { mountDashboardShell } from './dashboard-shell.js';
 
 void (async () => {
 const context = await mountSharedUI({ requireAdmin: true });
 if (!context) return;
+mountDashboardShell({ sidebarId: 'adminSidebar', backdropId: 'adminSidebarBackdrop', openButtonId: 'adminSidebarOpen', closeButtonId: 'adminSidebarClose' });
 const statusBox = $('adminStatus');
 const knownPermissions = new Set();
 const roles = ['super_admin', 'admin', 'moderator', 'support', 'analyst'];
@@ -17,7 +19,7 @@ let permissions = [];
 function status(message, isError = false) {
   statusBox.hidden = !message;
   statusBox.textContent = message || '';
-  statusBox.style.color = isError ? '#b91c1c' : '#075985';
+  statusBox.style.color = isError ? '#1D4ED8' : '#2563EB';
 }
 
 function can(permission) { return knownPermissions.has(permission); }
@@ -47,7 +49,12 @@ async function loadCurrentPermissions() {
   document.querySelectorAll('#adminTabs button[data-permission]').forEach((button) => {
     button.hidden = !can(button.dataset.permission);
   });
-  $('adminWelcome').textContent = `مرحباً، ${context.profile?.display_name || context.user.email} · ${roleNames[context.adminRole] || context.adminRole}`;
+  const displayName = context.profile?.display_name || context.user.email || 'حساب إداري';
+  const roleName = roleNames[context.adminRole] || context.adminRole;
+  $('adminWelcome').textContent = `مرحباً، ${displayName} · ${roleName}`;
+  $('adminSidebarName').textContent = displayName;
+  $('adminSidebarRole').textContent = roleName;
+  $('adminSidebarAvatar').textContent = displayName.trim().charAt(0) || 'خ';
 }
 
 async function loadOverview() {
@@ -88,8 +95,25 @@ function renderProject(project, documents = []) {
     });
   const projectDocs = [...uniqueDocsMap.values()];
   const docsHtml = projectDocs.map((file) => `<button class="btn light" data-open-document="${escapeHtml(file.storage_path)}">فتح ${file.document_type === 'ownership' ? 'إثبات الملكية' : 'الإثبات المالي'} · ${escapeHtml(file.original_name)}</button>`).join('');
+  const projectImages = [...(project.project_images || [])].filter((image) => image.storage_path)
+    .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+  const imagesHtml = projectImages.map((image, index) => {
+    const url = supabase.storage.from(PROJECT_IMAGES_BUCKET).getPublicUrl(image.storage_path).data.publicUrl;
+    return `<img src="${escapeHtml(url)}" alt="${escapeHtml(image.alt_text || `صورة ${index + 1} للمشروع ${project.title}`)}" loading="lazy">`;
+  }).join('');
+  const detailRows = [
+    ['مصدر الدخل', project.income_source || 'غير محدد'],
+    ['متوسط الربح الشهري', project.monthly_profit == null ? 'غير محدد' : formatMoney(project.monthly_profit, project.currency)],
+    ['عمر المشروع', project.project_age || 'غير محدد'],
+    ['الزيارات الشهرية', project.monthly_visits == null ? 'غير محدد' : Number(project.monthly_visits).toLocaleString('ar-DZ')],
+    ['رابط المشروع', project.project_url || 'غير محدد'],
+    ['رابط العرض التجريبي', project.demo_url || 'غير محدد'],
+    ['سبب البيع', project.sale_reason || 'غير محدد'],
+    ['تاريخ الإضافة', project.created_at ? new Date(project.created_at).toLocaleDateString('ar-DZ') : 'غير محدد'],
+  ];
+  const detailsHtml = `<div class="admin-project-data">${detailRows.map(([label, value]) => `<div><strong>${escapeHtml(label)}:</strong> ${escapeHtml(String(value))}</div>`).join('')}</div>`;
   const disabled = ['sold', 'archived'].includes(project.status);
-  return `<article class="item"><div class="item-head"><div><h3>${escapeHtml(project.title)}</h3><p>البائع: ${escapeHtml(project.profiles?.display_name || 'حساب بائع')} · ${escapeHtml(projectTypeNames[project.project_type] || 'مشروع رقمي')} · ${formatMoney(project.price_amount, project.currency)}</p><span class="badge">${escapeHtml(projectStatuses[project.status] || project.status)}</span><span class="badge">${escapeHtml(moderation?.status || 'لا توجد مراجعة')}</span></div></div><p>${escapeHtml(project.description)}</p>${moderation?.moderation_note ? `<p><strong>ملاحظة المراجعة:</strong> ${escapeHtml(moderation.moderation_note)}</p>` : ''}<div class="item-actions">${docsHtml}${can('projects.moderate') && !disabled ? `<input aria-label="ملاحظة المراجعة" maxlength="2000" placeholder="ملاحظة للمراجعة" data-review-note="${escapeHtml(project.id)}"><button class="btn good" data-moderate="approved" data-project-id="${escapeHtml(project.id)}">اعتماد ونشر</button><button class="btn" data-moderate="changes_requested" data-project-id="${escapeHtml(project.id)}">طلب تعديلات</button><button class="btn danger" data-moderate="rejected" data-project-id="${escapeHtml(project.id)}">رفض</button>` : ''}</div></article>`;
+  return `<article class="item"><div class="item-head"><div><h3>${escapeHtml(project.title)}</h3><p>البائع: ${escapeHtml(project.profiles?.display_name || 'حساب بائع')} · ${escapeHtml(projectTypeNames[project.project_type] || 'مشروع رقمي')} · ${formatMoney(project.price_amount, project.currency)}</p><span class="badge">${escapeHtml(projectStatuses[project.status] || project.status)}</span><span class="badge">${escapeHtml(moderation?.status || 'لا توجد مراجعة')}</span></div></div><p>${escapeHtml(project.description)}</p>${imagesHtml ? `<div class="admin-project-images">${imagesHtml}</div>` : ''}${detailsHtml}<p class="note"><strong>الإقرار القانوني:</strong> يتطلب نموذج البائع الإقرار بالملكية قبل إرسال الإعلان للمراجعة.</p>${moderation?.moderation_note ? `<p><strong>ملاحظة المراجعة:</strong> ${escapeHtml(moderation.moderation_note)}</p>` : ''}<div class="item-actions">${docsHtml || '<span class="note">لا توجد ملفات إثبات مرفقة.</span>'}${can('projects.moderate') && !disabled ? `<input aria-label="ملاحظة المراجعة" maxlength="2000" placeholder="ملاحظة للمراجعة" data-review-note="${escapeHtml(project.id)}"><button class="btn good" data-moderate="approved" data-project-id="${escapeHtml(project.id)}">اعتماد ونشر</button><button class="btn" data-moderate="changes_requested" data-project-id="${escapeHtml(project.id)}">طلب تعديلات</button><button class="btn danger" data-moderate="rejected" data-project-id="${escapeHtml(project.id)}">رفض</button>` : ''}</div></article>`;
 }
 
 async function loadProjects() {
@@ -98,7 +122,7 @@ async function loadProjects() {
     return;
   }
   const { data, error } = await supabase.from('projects')
-    .select('id,seller_id,title,description,project_type,status,price_amount,currency,created_at,profiles(display_name),project_moderation(status,moderation_note)')
+    .select('id,seller_id,title,description,project_type,status,price_amount,currency,project_url,demo_url,monthly_profit,monthly_visits,project_age,income_source,sale_reason,created_at,profiles(display_name),project_moderation(status,moderation_note),project_images(storage_path,alt_text,sort_order)')
     .order('created_at', { ascending: false }).limit(100);
   if (error) {
     status(mapSupabaseError(error), true);

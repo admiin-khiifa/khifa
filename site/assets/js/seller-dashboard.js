@@ -1,10 +1,12 @@
 import { mountSharedUI } from './auth-ui.js';
 import { escapeHtml, formatMoney, mapSupabaseError, projectTypeNames } from './core.js';
 import { AVATAR_BUCKET, supabase } from './supabase.js';
+import { mountDashboardShell } from './dashboard-shell.js';
 
 void (async () => {
 const context = await mountSharedUI({ requiredRole: 'seller' });
 if (!context) return;
+mountDashboardShell({ sidebarId: 'sellerSidebar', backdropId: 'sellerSidebarBackdrop', openButtonId: 'sellerSidebarOpen', closeButtonId: 'sellerSidebarClose' });
 const $ = (id) => document.getElementById(id);
 const statusNames = { draft: 'مسودة', published: 'منشور', sold: 'تم البيع', archived: 'مؤرشف' };
 const moderationNames = { pending: 'بانتظار المراجعة', approved: 'معتمد', rejected: 'مرفوض', changes_requested: 'يحتاج تعديلات' };
@@ -31,6 +33,8 @@ function renderProject(project) {
 function renderProjects() {
   $('totalProjects').textContent = projects.filter((project) => project.status !== 'archived').length;
   const soldCount = projects.filter((project) => project.status === 'sold').length;
+  $('navBadgeProjects').textContent = projects.filter((project) => project.status !== 'archived').length;
+  $('navBadgeSales').textContent = String(soldCount);
   const cards = document.querySelectorAll('#overview .stat-card');
   if (cards[1]) cards[1].querySelector('h2').textContent = 'غير متاح';
   if (cards[3]) cards[3].querySelector('h2').textContent = String(soldCount);
@@ -43,15 +47,17 @@ function renderProjects() {
 
 function renderOffers() {
   $('offersCount').textContent = String(offers.length);
+  $('navBadgeOffers').textContent = String(offers.length);
+  $('navBadgeServices').textContent = String(serviceRequests.length);
   const cards = document.querySelectorAll('#overview .stat-card');
   if (cards[2]) cards[2].querySelector('h2').textContent = String(offers.length);
   const empty = '<p class="empty">لا توجد عروض شراء على مشاريعك حالياً.</p>';
   const offerList = offers.length ? offers.map(renderOffer).join('') : empty;
   const serviceRequestList = serviceRequests.length ? serviceRequests.map(renderServiceRequest).join('') : '<p class="empty">لا توجد طلبات خدمة جديدة.</p>';
-  const overviewSection = document.querySelectorAll('#overview > .section')[1];
-  if (overviewSection) overviewSection.innerHTML = `<div class="section-header"><h2>أحدث عروض الشراء</h2><button class="small-btn" type="button" onclick="showSection('offers')">عرض الكل</button></div>${offerList}`;
-  const offersRoot = document.querySelector('#offers .section');
-  if (offersRoot) offersRoot.innerHTML = `<div class="section-header"><h2>عروض الشراء</h2></div>${offerList}<div class="section-header" style="margin-top:24px"><h2>طلبات الخدمات</h2></div><div id="incomingServiceRequests">${serviceRequestList}</div>`;
+  const latestOffers = offers.slice(0, 3);
+  $('latestOffers').innerHTML = latestOffers.length ? latestOffers.map(renderOffer).join('') : empty;
+  $('offersList').innerHTML = offerList;
+  $('serviceRequestsList').innerHTML = serviceRequestList;
   bindOfferButtons();
 }
 
@@ -79,6 +85,7 @@ function renderServiceRequest(request) {
 
 function renderSales() {
   const sold = projects.filter((project) => project.status === 'sold');
+  $('soldCount').textContent = String(sold.length);
   $('salesList').innerHTML = sold.length ? sold.map(renderProject).join('') : '<p class="empty">ستظهر هنا المشاريع التي اكتمل بيعها.</p>';
 }
 
@@ -138,20 +145,47 @@ async function respondToOffer(button) {
   }
 }
 
+let currentSection = 'overview';
+const sectionHistory = [];
+const sectionDetails = {
+  overview: ['لوحة التحكم', 'مشاريعك وعروض المشترين والمبيعات المكتملة'],
+  projects: ['مشاريعي', 'إدارة الإعلانات ومتابعة حالة المراجعة والنشر'],
+  offers: ['عروض الشراء', 'راجع عروض المشترين وتواصل معهم مباشرة'],
+  sales: ['المبيعات المكتملة', 'المشاريع التي سجلت حالتها كمباعة'],
+  services: ['طلبات الخدمات', 'طلبات المشترين المرسلة إلى حسابك كمقدم خدمة'],
+  account: ['الملف الشخصي', 'إدارة معلومات حساب البائع'],
+};
+
 function showSection(sectionId, element, updateHistory = true) {
+  if (!document.getElementById(sectionId)) sectionId = 'overview';
   document.querySelectorAll('main section').forEach((section) => section.classList.add('hidden'));
   document.getElementById(sectionId)?.classList.remove('hidden');
-  document.querySelectorAll('.nav-link').forEach((link) => link.classList.remove('active'));
-  const target = element || document.querySelector(`.nav-link[href="#${sectionId}"]`);
+  document.querySelectorAll('.nav-link,.dashboard-nav-link').forEach((link) => link.classList.remove('active'));
+  const target = element || document.querySelector(`.dashboard-tab[data-dashboard-section="${sectionId}"]`);
   target?.classList.add('active');
   document.querySelectorAll('.dashboard-tab').forEach((button) => button.classList.toggle('active', button.dataset.dashboardSection === sectionId));
+  currentSection = sectionId;
+  const [title, subtitle] = sectionDetails[sectionId] || sectionDetails.overview;
+  $('topHeaderTitle').textContent = title;
+  $('topHeaderSubtitle').textContent = subtitle;
+  $('dashboardBackBtn').hidden = sectionId === 'overview';
   if (updateHistory) {
+    if (sectionHistory.at(-1) !== sectionId) sectionHistory.push(sectionId);
     const url = new URL(location.href);
     url.searchParams.set('view', sectionId);
     history.pushState({ sellerSection: sectionId }, '', url);
   }
 }
 window.showSection = showSection;
+window.goBackInsideDashboard = () => {
+  if (sectionHistory.length > 1) sectionHistory.pop();
+  const previous = sectionHistory.at(-1) || 'overview';
+  showSection(previous, null, false);
+  const url = new URL(location.href);
+  if (previous === 'overview') url.searchParams.delete('view');
+  else url.searchParams.set('view', previous);
+  history.replaceState({ sellerSection: previous }, '', url);
+};
 
 async function load() {
   const [projectResult, offerResult, serviceRequestResult] = await Promise.all([
@@ -175,12 +209,14 @@ async function load() {
   renderOffers();
   renderSales();
   const topAvatar = $('sellerTopAvatar');
-  if (topAvatar) {
-    const name = context.profile?.display_name || 'خِفّة';
-    const path = context.profile?.avatar_url;
-    const src = path ? (/^https?:\/\//i.test(path) ? path : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl) : '';
-    topAvatar.innerHTML = src ? `<img src="${escapeHtml(src)}" alt="">` : escapeHtml(name.trim().charAt(0) || 'خ');
-  }
+  const name = context.profile?.display_name || 'مستخدم خِفّة';
+  const path = context.profile?.avatar_url;
+  const src = path ? (/^https?:\/\//i.test(path) ? path : supabase.storage.from(AVATAR_BUCKET).getPublicUrl(path).data.publicUrl) : '';
+  const avatarMarkup = src ? `<img src="${escapeHtml(src)}" alt="">` : escapeHtml(name.trim().charAt(0) || 'خ');
+  if (topAvatar) topAvatar.innerHTML = avatarMarkup;
+  $('sidebarSellerAvatar').innerHTML = avatarMarkup;
+  $('sidebarSellerName').textContent = name;
+  $('sidebarSellerBio').textContent = context.profile?.bio || 'حساب بائع على خِفّة';
   const accountSection = document.querySelector('#account .section');
   if (accountSection) accountSection.innerHTML = `<h2>معلومات الحساب</h2><br><p>الاسم: ${escapeHtml(context.profile?.display_name || 'مستخدم خِفّة')}</p><br><p>البريد الإلكتروني: ${escapeHtml(context.user.email || '')}</p><br><p>نوع الحساب: بائع</p><br><a class="btn primary" href="/profile">تعديل الملف الشخصي</a>`;
 }
@@ -188,9 +224,14 @@ async function load() {
 document.querySelectorAll('.dashboard-tab').forEach((button) => button.addEventListener('click', () => showSection(button.dataset.dashboardSection, button)));
 window.addEventListener('popstate', (event) => {
   const sectionId = event.state?.sellerSection || new URLSearchParams(location.search).get('view') || 'overview';
+  const index = sectionHistory.lastIndexOf(sectionId);
+  if (index >= 0) sectionHistory.length = index + 1;
+  else sectionHistory.push(sectionId);
   showSection(sectionId, null, false);
 });
 const initialSection = new URLSearchParams(location.search).get('view') || 'overview';
+if (initialSection !== 'overview') sectionHistory.push('overview');
+sectionHistory.push(initialSection);
 showSection(initialSection, null, false);
 await load();
 window.addEventListener('pageshow', load);

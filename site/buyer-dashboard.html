@@ -1,74 +1,98 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>حساب المشتري | خِفّة</title><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--navy:#0F172A;--blue:#0EA5E9;--bg:#F8FAFC;--gray:#64748B;--border:#E2E8F0}
-*{box-sizing:border-box;margin:0;padding:0}body{font-family:'IBM Plex Sans Arabic',sans-serif;background:var(--bg);color:var(--navy)}
-a{text-decoration:none;color:inherit}.top{background:white;border-bottom:1px solid var(--border);padding:16px 4%}.nav{max-width:1200px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:15px}.logo{font-size:25px;font-weight:700}.logo span{color:var(--blue)}
-.container{max-width:1200px;margin:28px auto;padding:0 20px}.head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.head p,.muted{color:var(--gray)}
-.btn{display:inline-block;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:white}.light{background:white;border:1px solid var(--border)}
-.buyer-avatar{display:inline-grid;place-items:center;vertical-align:middle;width:38px;height:38px;margin-right:8px;border-radius:50%;overflow:hidden;background:#e0f2fe;color:#0369a1;font-weight:700;border:2px solid #bae6fd}.buyer-avatar img{width:100%;height:100%;object-fit:cover}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}.stat,.panel{background:white;border:1px solid var(--border);border-radius:16px;padding:20px}.stat small{color:var(--gray)}.stat strong{display:block;font-size:25px;margin-top:5px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tab{background:white;border:1px solid var(--border);border-radius:999px;padding:9px 16px;cursor:pointer;font:inherit;color:var(--gray)}.tab.active{background:#E0F2FE;color:#0369A1;border-color:#BAE6FD}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.item{border:1px solid var(--border);border-radius:14px;padding:17px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item h3{font-size:16px;margin-bottom:6px}.item p{font-size:13px;color:var(--gray);line-height:1.8}.price{font-weight:700;white-space:nowrap}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.empty{background:white;border:1px dashed #CBD5E1;padding:30px;border-radius:14px;text-align:center;color:var(--gray);grid-column:1/-1}.status{display:inline-block;background:#F1F5F9;color:#475569;border-radius:999px;padding:4px 9px;font-size:12px;margin-top:5px}
-@media(max-width:700px){.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.head{align-items:flex-start;flex-direction:column}.item{align-items:flex-start;flex-direction:column}.price{white-space:normal}}
-</style>
-<style id="khifa-shared-ui">
-:root{--khifa-navy:#0F172A;--khifa-blue:#0EA5E9;--khifa-green:#10B981;--khifa-bg:#F8FAFC;--khifa-muted:#64748B}
-.khifa-menu-btn{position:fixed;z-index:10001;top:16px;right:16px;width:46px;height:46px;border:1px solid #dbeafe;border-radius:14px;background:#fff;color:#0F172A;font-size:25px;cursor:pointer;box-shadow:0 4px 16px #0f172a12}
-.khifa-overlay{position:fixed;inset:0;background:#02081780;z-index:10002;opacity:0;visibility:hidden;transition:.25s}
-.khifa-overlay.open{opacity:1;visibility:visible}
-.khifa-drawer{position:fixed;z-index:10003;top:0;right:0;height:100dvh;width:min(340px,88vw);background:#071b35;color:#fff;padding:24px 20px;transform:translateX(105%);transition:transform .28s ease;overflow:auto;box-shadow:-18px 0 45px #02081735}
-.khifa-drawer.open{transform:translateX(0)}
-.khifa-drawer-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid #ffffff22;margin-bottom:18px}
-.khifa-brand{font-size:25px;font-weight:800;color:#fff}.khifa-brand span{color:#0EA5E9}
-.khifa-close{border:0;background:#ffffff16;color:white;border-radius:10px;width:38px;height:38px;font-size:24px;cursor:pointer}
-.khifa-drawer nav{display:grid;gap:8px}.khifa-drawer nav a,.khifa-drawer nav button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-radius:12px;background:transparent;color:#eaf4ff;text-decoration:none;font:inherit;text-align:right;cursor:pointer}
-.khifa-drawer nav a:hover,.khifa-drawer nav button:hover{background:#0EA5E9;color:white}
-.khifa-drawer .khifa-user-state{background:#ffffff10;border:1px solid #ffffff20;border-radius:14px;padding:14px;margin-bottom:14px;color:#dbeafe;font-size:14px}
-.khifa-drawer .khifa-register{background:#0EA5E9!important;color:white!important;font-weight:700}
-.khifa-auth-backdrop{position:fixed;inset:0;z-index:10010;background:#0208179c;display:none;align-items:center;justify-content:center;padding:18px}
-.khifa-auth-backdrop.open{display:flex}
-.khifa-auth{width:min(570px,100%);background:#fff;border-radius:22px;padding:25px;box-shadow:0 25px 80px #02081745;color:#0F172A;position:relative;max-height:92dvh;overflow:auto}
-.khifa-auth h2{margin:0 0 8px;font-size:24px}.khifa-auth p{color:#64748B;margin:0 0 18px;line-height:1.8}
-.khifa-auth-close{position:absolute;left:16px;top:16px;border:0;background:#f1f5f9;border-radius:10px;width:36px;height:36px;font-size:22px;cursor:pointer}
-.khifa-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
-.khifa-role{border:1px solid #dbeafe;border-radius:16px;padding:18px;text-align:center;background:#f8fbff;cursor:pointer;color:#0F172A;font:inherit}
-.khifa-role:hover{border-color:#0EA5E9;background:#eff8ff}.khifa-role strong{display:block;font-size:18px;margin:8px 0}.khifa-role small{color:#64748B;line-height:1.7}
-.khifa-guest{width:100%;padding:13px;border:1px solid #0EA5E9;border-radius:12px;background:white;color:#0369a1;font:inherit;font-weight:700;cursor:pointer}
-.khifa-auth-fields{display:grid;gap:10px;margin:14px 0}.khifa-auth-fields input{width:100%;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
-.khifa-auth-submit{width:100%;padding:13px;border:0;border-radius:12px;background:#0EA5E9;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.khifa-guest-strip{position:fixed;z-index:9998;bottom:14px;left:14px;background:#0F172A;color:white;border-radius:999px;padding:9px 14px;font-size:12px;display:none;align-items:center;gap:10px;box-shadow:0 5px 18px #0f172a30}
-.khifa-guest-strip button{border:0;background:#10B981;color:#052e24;border-radius:999px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}
-@media(max-width:600px){.khifa-role-grid{grid-template-columns:1fr}.khifa-menu-btn{top:10px;right:10px;width:42px;height:42px}.khifa-auth{padding:22px 17px}}
-</style>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>حساب المشتري | خِفّة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/shared.css">
+  <style>
+    .buyer-topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px clamp(14px,3vw,38px)}
+    .buyer-topbar-title{font-size:12px;font-weight:900;color:#2563EB}
+    .buyer-topbar-subtitle{margin-top:2px;color:#525B70;font-size:12px}
+    .buyer-topbar-actions{display:flex;align-items:center;gap:12px}
+    .buyer-topbar-actions>a:not(.buyer-avatar){font-size:13px;font-weight:800;color:#0B0F19}
+    .buyer-avatar{margin:0;width:40px;height:40px;background:#F3F5F9;color:#2563EB;border:2px solid #2563EB}
+    .buyer-overview-hero{padding:22px;border-radius:24px;background:#F3F5F9}
+    .buyer-overview-hero h2{margin:0;font-size:20px;font-weight:900}
+    .buyer-overview-hero p{max-width:680px;margin:8px 0 0;color:#525B70;font-size:13px;line-height:1.9}
+  </style>
+</head>
+<body class="dashboard-page buyer-dashboard-page">
+  <div class="dashboard-shell buyer-dashboard-shell">
+    <div class="dashboard-backdrop" id="buyerSidebarBackdrop"></div>
+    <aside class="dashboard-sidebar" id="buyerSidebar" aria-label="قائمة حساب المشتري">
+      <div class="dashboard-sidebar-top">
+        <div class="dashboard-sidebar-brand">
+          <a href="/" aria-label="خِفّة، السوق"><span>.Khifa</span> خِفّة</a>
+          <span class="dashboard-role-badge">حساب مشتري</span>
+          <button class="dashboard-sidebar-close" id="buyerSidebarClose" type="button" aria-label="إغلاق القائمة">×</button>
+        </div>
+        <a class="dashboard-profile-card" href="/profile" data-close-sidebar>
+          <span class="dashboard-profile-avatar" id="sidebarBuyerAvatar">خ</span>
+          <span class="dashboard-profile-copy"><strong id="sidebarBuyerName">مستخدم خِفّة</strong><small id="sidebarBuyerTagline">الملف الشخصي</small></span>
+        </a>
+        <nav class="dashboard-nav" aria-label="تنقل حساب المشتري">
+          <button class="dashboard-nav-link active" type="button" data-buyer-view="overview" aria-current="page"><span class="dashboard-nav-label"><span aria-hidden="true">▦</span>نظرة عامة</span></button>
+          <a class="dashboard-nav-link" href="/#projects" data-close-sidebar><span class="dashboard-nav-label"><span aria-hidden="true">⌕</span>استكشف المشاريع</span></a>
+          <button class="dashboard-nav-link" type="button" data-buyer-view="favorites"><span class="dashboard-nav-label"><span aria-hidden="true">♡</span>المفضلة</span><span class="dashboard-nav-badge" id="navBadgeFavorites">0</span></button>
+          <button class="dashboard-nav-link" type="button" data-buyer-view="offers"><span class="dashboard-nav-label"><span aria-hidden="true">◷</span>عروضي</span><span class="dashboard-nav-badge" id="navBadgeOffers">0</span></button>
+          <a class="dashboard-nav-link" href="/#category-saas" data-close-sidebar><span class="dashboard-nav-label"><span aria-hidden="true">⌘</span>خدمات البرمجيات كخدمة</span></a>
+          <a class="dashboard-nav-link" href="/profile" data-close-sidebar><span class="dashboard-nav-label"><span aria-hidden="true">◉</span>الملف الشخصي</span></a>
+        </nav>
+      </div>
+      <div class="dashboard-sidebar-footer">
+        <a class="btn primary" href="/#projects" data-close-sidebar>اكتشف مشاريع السوق</a>
+        <button class="btn light" type="button" data-dashboard-logout>تسجيل الخروج</button>
+      </div>
+    </aside>
 
-<style id="khifa-unified-theme">
-:root{--primary:#0EA5E9;--navy:#0F172A;--green:#10B981;--bg:#F8FAFC;--muted:#64748B;--border:#E2E8F0}
-html{scroll-behavior:smooth}body{background:var(--bg)!important;color:var(--navy)!important;font-family:"IBM Plex Sans Arabic","Readex Pro",Tahoma,Arial,sans-serif!important;direction:rtl}
-body:has(.khifa-drawer){} .container{max-width:1280px!important}
-header,.topbar,.top{background:#fff!important;border-bottom:1px solid #e2e8f0!important;box-shadow:0 2px 12px #0f172a08!important}
-.logo,.khifa-brand{font-weight:800!important;letter-spacing:-.4px}.logo{color:#0F172A!important;text-decoration:none!important}.logo span{color:#0EA5E9!important}
-main{min-width:0}.card,.stat-card,.project-card,.listing-card,.form-card{border:1px solid #e2e8f0!important;border-radius:16px!important;box-shadow:0 3px 12px #0f172a08!important}
-button,.btn,input,select,textarea{font-family:inherit!important}button,.btn{border-radius:10px!important}input,select,textarea{border-radius:10px!important}
-.hero{border-radius:20px!important;background:linear-gradient(110deg,#0f766e 0%,#0284c7 48%,#0F172A 100%)!important;color:#fff!important;text-align:right!important}
-/* Seller's former in-page sidebar is removed: navigation lives only in the drawer. */
-.layout{display:block!important}.layout>.sidebar{display:none!important}.layout>main{width:100%!important;max-width:none!important}
-.khifa-menu-btn{position:fixed!important;top:15px!important;right:15px!important}
-.khifa-drawer{direction:rtl!important}.khifa-drawer nav a{font-size:15px!important}.khifa-drawer nav a[aria-current="page"]{background:#0EA5E9}
-.khifa-auth{direction:rtl!important;text-align:right!important}.khifa-auth .khifa-role{text-align:center!important}
-.khifa-guest-strip{direction:rtl!important}
-@media(max-width:700px){.container{width:94%!important;padding-left:0!important;padding-right:0!important}.hero{padding:26px 18px!important}.top-actions{gap:8px}.khifa-menu-btn{top:10px!important;right:10px!important}}
-</style>
-<link rel="stylesheet" href="assets/css/shared.css">
-</head><body>
-<header class="top"><div class="nav"><a class="logo" href="/"><span>.Khifa</span> <b style="color:#0F172A">خِفّة</b></a><div><a class="btn light" href="/">استكشف المشاريع</a> <a class="btn light" href="/profile">ملفي الشخصي</a> <a class="buyer-avatar" id="buyerTopAvatar" href="/profile" aria-label="ملفي الشخصي">خ</a></div></div></header>
-<main class="container"><div class="head"><div><h1>حساب المشتري</h1><p>تابع مشاريعك المفضلة وعروض الشراء من مكان واحد.</p></div><a class="btn primary" href="/">＋ اكتشف المشاريع</a></div>
-<div class="stats"><div class="stat"><small>المشاريع المحفوظة</small><strong id="favCount">0</strong></div><div class="stat"><small>عروض الشراء</small><strong id="offerCount">0</strong></div><div class="stat"><small>عروض بانتظار الرد</small><strong id="pendingCount">0</strong></div></div>
-<div class="tabs"><button class="tab active" data-tab="favorites">المفضلة</button><button class="tab" data-tab="offers">عروضي</button></div>
-<section id="favoritesPanel" class="panel"><h2 style="margin-bottom:15px">المشاريع المحفوظة</h2><div id="favoritesList" class="grid"></div></section>
-<section id="offersPanel" class="panel" style="display:none"><h2 style="margin-bottom:15px">عروض الشراء</h2><div id="offersList" class="grid"></div></section></main>
-<script type="module" src="assets/js/buyer-dashboard.js"></script>
+    <div class="dashboard-main">
+      <header class="top buyer-topbar">
+        <div class="dashboard-header-main">
+          <button class="dashboard-mobile-toggle" id="buyerSidebarOpen" type="button" aria-label="فتح القائمة" aria-controls="buyerSidebar" aria-expanded="false">☰</button>
+          <div><div class="buyer-topbar-title">حساب المشتري</div><div class="buyer-topbar-subtitle">مشاريعك المفضلة وعروضك في مكان واحد</div></div>
+        </div>
+        <div class="buyer-topbar-actions"><a href="/">العودة للسوق</a><a class="buyer-avatar" id="buyerTopAvatar" href="/profile" aria-label="ملفي الشخصي">خ</a></div>
+      </header>
 
+      <main class="dashboard-content">
+        <div class="dashboard-page-header">
+          <div><h1 id="buyerViewTitle">نظرة عامة</h1><p id="buyerViewSubtitle">تابع مشاريعك المحفوظة وعروض الشراء التي قدمتها.</p></div>
+          <a class="btn primary" href="/#projects">استكشف المشاريع</a>
+        </div>
 
-</body></html>
+        <div class="dashboard-stats">
+          <article class="dashboard-stat-card dashboard-cutout"><span>المشاريع المحفوظة</span><strong id="favCount">0</strong><small>في قائمة المفضلة</small></article>
+          <article class="dashboard-stat-card dashboard-cutout"><span>عروض الشراء</span><strong id="offerCount">0</strong><small>العروض التي قدمتها</small></article>
+          <article class="dashboard-stat-card dashboard-cutout"><span>بانتظار الرد</span><strong id="pendingCount">0</strong><small>تابعها من صفحة العروض</small></article>
+        </div>
+
+        <section class="buyer-panel" id="buyerOverviewPanel" data-buyer-panel="overview">
+          <div class="buyer-overview-hero dashboard-cutout">
+            <h2>مساحة مشتريك في خِفّة</h2>
+            <p>احفظ المشاريع التي تهمك، أرسل عرض شراء، وتابع رد البائع. يمكنك فتح المحادثة مباشرة من العرض المعلّق أو المقبول.</p>
+          </div>
+          <div class="dashboard-overview-grid">
+            <article class="dashboard-overview-card"><h3>أحدث مشروع في المفضلة</h3><p id="buyerLatestFavorite">ستظهر هنا المشاريع التي تحفظها من السوق.</p><button type="button" data-buyer-view="favorites">عرض المفضلة</button></article>
+            <article class="dashboard-overview-card"><h3>آخر عرض شراء</h3><p id="buyerLatestOffer">ستظهر هنا آخر عروضك وحالتها.</p><button type="button" data-buyer-view="offers">متابعة العروض</button></article>
+          </div>
+        </section>
+
+        <section id="favoritesPanel" class="dashboard-panel buyer-panel" data-buyer-panel="favorites" hidden>
+          <div class="dashboard-panel-heading"><div><h2>المشاريع المحفوظة</h2><p>المشاريع التي أضفتها إلى المفضلة.</p></div></div>
+          <div id="favoritesList" class="grid"></div>
+        </section>
+
+        <section id="offersPanel" class="dashboard-panel buyer-panel" data-buyer-panel="offers" hidden>
+          <div class="dashboard-panel-heading"><div><h2>عروض الشراء</h2><p>حالة كل عرض وإمكانية متابعة المحادثة مع البائع.</p></div></div>
+          <div id="offersList" class="grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="assets/js/buyer-dashboard.js"></script>
+</body>
+</html>

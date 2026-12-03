@@ -58,13 +58,13 @@ $('profileForm').addEventListener('submit', async (event) => {
   const email = emailInput.value.trim();
   if (name.length < 2) {
     status.textContent = 'اكتب اسماً صحيحاً من حرفين على الأقل.';
-    status.style.color = '#b91c1c';
+    status.style.color = '#1D4ED8';
     return;
   }
   const bio = bioInput?.value.trim() || '';
   if (role === 'seller' && bio.length > 30) {
     status.textContent = 'يجب ألا يتجاوز الوصف المختصر 30 حرفاً.';
-    status.style.color = '#b91c1c';
+    status.style.color = '#1D4ED8';
     return;
   }
   const avatarFile = avatarInput?.files?.[0] || null;
@@ -116,7 +116,7 @@ $('profileForm').addEventListener('submit', async (event) => {
     } else {
       status.textContent = 'تم حفظ بيانات الملف الشخصي في خِفّة.';
     }
-    status.style.color = '#047857';
+    status.style.color = '#2563EB';
     if (avatarInput) avatarInput.value = '';
     renderIdentity();
   } catch (error) {
@@ -125,7 +125,7 @@ $('profileForm').addEventListener('submit', async (event) => {
     status.textContent = error.profileSaved
       ? `تم حفظ الملف الشخصي، لكن تعذر تغيير البريد: ${mapSupabaseError(error)}`
       : mapSupabaseError(error);
-    status.style.color = '#b91c1c';
+    status.style.color = '#1D4ED8';
     return;
   }
   saveButton.disabled = false;
