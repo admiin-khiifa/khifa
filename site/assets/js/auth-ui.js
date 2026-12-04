@@ -147,6 +147,11 @@ function renderNavigation(context) {
     link.hidden = role === 'seller';
     link.style.display = role === 'seller' ? 'none' : '';
   });
+  document.querySelectorAll('[data-seller-nav]').forEach((link) => {
+    const isSeller = role === 'seller';
+    link.hidden = !isSeller;
+    link.style.display = isSeller ? '' : 'none';
+  });
   const avatar = document.getElementById('navAvatar');
   if (avatar) {
     avatar.hidden = !context;

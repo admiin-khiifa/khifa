@@ -286,6 +286,7 @@ body>header .nav-type>button:hover{border-color:#7dd3fc;color:#7dd3fc}
 .step h3{font-size:17px;margin:0 0 7px}.step p{font-size:13px;line-height:1.8;color:#64748b}.step::after{content:"";position:absolute;width:100px;height:100px;left:-45px;top:-48px;border-radius:50%;background:#fde68a33;filter:blur(5px)}
 @keyframes khifa-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 .mobile-nav [data-buyer-nav][hidden]{display:none}
+.mobile-nav [data-seller-nav][hidden]{display:none}
 @media(max-width:850px){.hero{min-height:400px}.nav{gap:10px}.navlinks{gap:12px;font-size:12px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.hero{min-height:390px;padding:50px 8px 100px}.hero h1{font-size:34px}.hero p{font-size:14px;max-width:300px}.hero .explore-cta{left:5%;bottom:22px;padding:11px 15px;font-size:13px}.nav{height:66px;grid-template-columns:minmax(0,1fr) auto;gap:7px}.logo{font-size:21px}.navlinks{display:none}.nav-auth{grid-column:2;gap:7px}.nav-icon{width:38px;height:38px}.nav-type>button{padding:8px 9px;font-size:12px}.nav-auth>.btn{display:none}.nav-avatar{width:34px;height:34px}.search-panel{left:auto;right:0}.section-categories{margin-bottom:16px}.category-heading h3{font-size:18px}.market-card{flex-basis:77vw}.category-row.expanded{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.step{min-height:0}.provider-card{flex-basis:84vw}.trust{padding:48px 14px}}
 @media(prefers-reduced-motion:reduce){.step .step-icon,.step,.hero .explore-cta{animation:none;transition:none}}
@@ -441,7 +442,7 @@ html.khifa-reveal-ready body.khifa-home [data-reveal].is-visible{opacity:1;trans
 
 <nav class="mobile-nav">
  <a href="#projects"><span>⌕</span>استكشف</a>
- <a href="/add-project"><span>＋</span>أضف مشروعاً</a>
+ <a href="/add-project" data-seller-nav hidden><span>＋</span>أضف مشروعاً</a>
  <a href="#"><span>✉</span>كيف تعمل المنصة</a>
  <a href="/buyer-dashboard" data-buyer-nav><span>▣</span>عروضي ومفضلتي</a>
 </nav>
