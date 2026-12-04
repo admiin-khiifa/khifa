@@ -463,6 +463,7 @@ async function load() {
   serviceProviders = providersResult.error ? [] : (providersResult.data || []).filter((profile) => profile.id !== context?.user?.id);
   if (providersResult.error) console.error('Service providers could not be loaded.', providersResult.error);
   renderTypeMenu();
+  window.dispatchEvent(new Event('khifa:categories-rendered'));
   render();
 }
 

@@ -167,6 +167,8 @@ function renderNavigation(context) {
   const links = [
     ['⌂', 'الرئيسية', APP_ROUTES.home],
     ['▦', 'استكشاف المشاريع', APP_ROUTES.explore],
+    ['◇', 'معلومات الصفقات', `${APP_ROUTES.home}#trust`],
+    ['⌁', 'كيف تعمل المنصة؟', `${APP_ROUTES.home}#trust`],
     ...(role === 'buyer' ? [['♡', 'المفضلة والعروض', APP_ROUTES.buyerDashboard]] : []),
     ...(role === 'seller' ? [['▣', 'لوحة البائع', APP_ROUTES.sellerDashboard], ['＋', 'إضافة مشروع', APP_ROUTES.addProject]] : []),
     ...(context?.adminRole ? [['⚙', 'لوحة الإدارة', APP_ROUTES.superAdmin]] : []),
@@ -181,6 +183,25 @@ function renderNavigation(context) {
     if (!href.includes('#') && isCurrentRoute(href)) link.setAttribute('aria-current', 'page');
     nav.append(link);
   });
+  const categoryLinks = document.querySelectorAll('#typeMenu [data-type-link]');
+  if (categoryLinks.length) {
+    const label = document.createElement('div');
+    label.className = 'khifa-drawer-section-label';
+    label.textContent = 'تصفح حسب النوع';
+    nav.append(label);
+    categoryLinks.forEach((category) => {
+      const hash = category.getAttribute('href');
+      if (!hash?.startsWith('#')) return;
+      const link = document.createElement('a');
+      link.href = `${APP_ROUTES.home}${hash}`;
+      const icon = document.createElement('span');
+      icon.setAttribute('aria-hidden', 'true');
+      icon.style.cssText = 'font-size:18px;width:25px;color:#2563EB';
+      icon.textContent = '◈';
+      link.append(icon, document.createTextNode(category.textContent.trim()));
+      nav.append(link);
+    });
+  }
   const state = document.getElementById('khifaUserState');
   if (!context) {
     state.innerHTML = '<span class="khifa-user-avatar" aria-hidden="true">خ</span><span class="khifa-user-details"><strong>مستخدم ضيف</strong><small>تصفح المنصة كضيف</small></span>';
@@ -324,6 +345,10 @@ function mountOnce() {
   document.getElementById('khifaMenuOpen').addEventListener('click', openDrawer);
   document.getElementById('khifaMenuClose').addEventListener('click', closeDrawer);
   document.getElementById('khifaOverlay').addEventListener('click', closeDrawer);
+  document.getElementById('khifaDrawerLinks').addEventListener('click', (event) => {
+    if (event.target.closest('a')) closeDrawer();
+  });
+  window.addEventListener('khifa:categories-rendered', () => renderNavigation(currentContext));
   document.getElementById('khifaAuthClose').addEventListener('click', closeModal);
   document.getElementById('khifaAuthBackdrop').addEventListener('click', (event) => {
     if (event.target.id === 'khifaAuthBackdrop') closeModal();
