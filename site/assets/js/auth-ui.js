@@ -143,6 +143,7 @@ function syncAuthTriggers(context, optimisticAuth = false) {
 
 function renderNavigation(context) {
   const role = context?.profile?.account_type;
+  const isMobileNavigation = window.matchMedia('(max-width: 600px)').matches;
   document.querySelectorAll('[data-buyer-nav]').forEach((link) => {
     link.hidden = role === 'seller';
     link.style.display = role === 'seller' ? 'none' : '';
@@ -167,8 +168,7 @@ function renderNavigation(context) {
   const links = [
     ['⌂', 'الرئيسية', APP_ROUTES.home],
     ['▦', 'استكشاف المشاريع', APP_ROUTES.explore],
-    ['◇', 'معلومات الصفقات', `${APP_ROUTES.home}#trust`],
-    ['⌁', 'كيف تعمل المنصة؟', `${APP_ROUTES.home}#trust`],
+    ...(isMobileNavigation ? [['◇', 'معلومات الصفقات', `${APP_ROUTES.home}#trust`], ['⌁', 'كيف تعمل المنصة؟', `${APP_ROUTES.home}#trust`]] : []),
     ...(role === 'buyer' ? [['♡', 'المفضلة والعروض', APP_ROUTES.buyerDashboard]] : []),
     ...(role === 'seller' ? [['▣', 'لوحة البائع', APP_ROUTES.sellerDashboard], ['＋', 'إضافة مشروع', APP_ROUTES.addProject]] : []),
     ...(context?.adminRole ? [['⚙', 'لوحة الإدارة', APP_ROUTES.superAdmin]] : []),
@@ -183,7 +183,7 @@ function renderNavigation(context) {
     if (!href.includes('#') && isCurrentRoute(href)) link.setAttribute('aria-current', 'page');
     nav.append(link);
   });
-  const categoryLinks = document.querySelectorAll('#typeMenu [data-type-link]');
+  const categoryLinks = isMobileNavigation ? document.querySelectorAll('#typeMenu [data-type-link]') : [];
   if (categoryLinks.length) {
     const label = document.createElement('div');
     label.className = 'khifa-drawer-section-label';
@@ -349,6 +349,7 @@ function mountOnce() {
     if (event.target.closest('a')) closeDrawer();
   });
   window.addEventListener('khifa:categories-rendered', () => renderNavigation(currentContext));
+  window.matchMedia('(max-width: 600px)').addEventListener('change', () => renderNavigation(currentContext));
   document.getElementById('khifaAuthClose').addEventListener('click', closeModal);
   document.getElementById('khifaAuthBackdrop').addEventListener('click', (event) => {
     if (event.target.id === 'khifaAuthBackdrop') closeModal();
